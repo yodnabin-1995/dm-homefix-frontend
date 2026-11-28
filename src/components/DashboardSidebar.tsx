@@ -7,7 +7,9 @@ import {
 import Logo from './Logo'
 import { useAuthStore } from '../store/authStore'
 
-const customerLinks = [
+type NavLink = { to: string; icon: React.ComponentType<{ className?: string }>; label: string; badge?: number }
+
+const customerLinks: NavLink[] = [
   { to: '/dashboard',               icon: LayoutDashboard, label: 'Dashboard'      },
   { to: '/dashboard/bookings',      icon: CalendarCheck,   label: 'My Bookings'    },
   { to: '/dashboard/profile',       icon: User,            label: 'My Profile'     },
@@ -17,7 +19,7 @@ const customerLinks = [
   { to: '/dashboard/settings',      icon: Settings,        label: 'Settings'       },
 ]
 
-const technicianLinks = [
+const technicianLinks: NavLink[] = [
   { to: '/dashboard',               icon: LayoutDashboard, label: 'Dashboard'      },
   { to: '/dashboard/jobs',          icon: Briefcase,       label: 'My Jobs'        },
   { to: '/dashboard/verification',  icon: Shield,          label: 'Verification'   },
