@@ -2,8 +2,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, CalendarCheck, User, Bell, HelpCircle,
-  Settings, LogOut, Briefcase, DollarSign, Star, Shield,
-  Heart, Headphones,
+  Settings, LogOut, Briefcase, Shield, Heart, Headphones,
 } from 'lucide-react'
 import Logo from './Logo'
 import { useAuthStore } from '../store/authStore'

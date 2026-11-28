@@ -1,8 +1,7 @@
-'use client'
 import { useState } from 'react'
 import DashboardSidebar from '../../components/DashboardSidebar'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { reviewApi, jobApi } from '../../lib/api'
+import { useQuery } from '@tanstack/react-query'
+import { reviewApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import { Star, MessageSquare, Loader2, CheckCircle } from 'lucide-react'
 import { formatDate } from '../../lib/utils'
@@ -13,19 +12,12 @@ function StarRating({ value, onChange }: { value: number; onChange?: (v: number)
   return (
     <div className="flex items-center gap-1">
       {[1,2,3,4,5].map(star => (
-        <button
-          key={star}
-          type="button"
+        <button key={star} type="button"
           onClick={() => onChange?.(star)}
           onMouseEnter={() => onChange && setHover(star)}
           onMouseLeave={() => onChange && setHover(0)}
-          className={onChange ? 'cursor-pointer' : 'cursor-default'}
-        >
-          <Star
-            className={`w-6 h-6 transition-colors ${
-              star <= (hover || value) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'
-            }`}
-          />
+          className={onChange ? 'cursor-pointer' : 'cursor-default'}>
+          <Star className={`w-6 h-6 transition-colors ${star <= (hover || value) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'}`} />
         </button>
       ))}
     </div>
@@ -34,39 +26,16 @@ function StarRating({ value, onChange }: { value: number; onChange?: (v: number)
 
 export default function DashboardReviewsPage() {
   const { user } = useAuthStore()
-  const qc = useQueryClient()
   const [form, setForm] = useState({ jobId: '', technicianId: '', rating: 0, comment: '' })
   const [submitting, setSubmitting] = useState(false)
 
-  // My reviews (as customer — reviews I submitted)
-  const { data: myReviews = [], isLoading: loadingReviews } = useQuery({
-    queryKey: ['my-submitted-reviews'],
-    queryFn: async () => {
-      // We fetch reviews by technicianId — but as a customer we need a different approach
-      // For now fetch all reviews and filter client-side
-      return []
-    },
-  })
-
-  // Completed jobs I haven't reviewed yet
-  const { data: completedJobs = [] } = useQuery({
-    queryKey: ['completed-jobs-for-review'],
-    queryFn: async () => {
-      if (user?.role !== 'CUSTOMER') return []
-      // Fetch bookings and check completion — simplified approach
-      return []
-    },
-    enabled: user?.role === 'CUSTOMER',
-  })
-
-  // If technician — fetch reviews about me
-  const { data: techReviews = [], isLoading: loadingTechReviews } = useQuery({
+  const { data: techReviews = [], isLoading } = useQuery({
     queryKey: ['reviews-about-me', user?.id],
     queryFn: () => reviewApi.get(`/reviews/technician/${user?.id}`).then(r => r.data),
     enabled: user?.role === 'TECHNICIAN' && !!user?.id,
   })
 
-  async function handleSubmitReview(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (form.rating === 0) { toast.error('Please select a rating'); return }
     setSubmitting(true)
@@ -78,8 +47,7 @@ export default function DashboardReviewsPage() {
         comment: form.comment,
       })
       toast.success('Review submitted!')
-      setForm({ jobId:'', technicianId:'', rating:0, comment:'' })
-      qc.invalidateQueries({ queryKey: ['my-submitted-reviews'] })
+      setForm({ jobId: '', technicianId: '', rating: 0, comment: '' })
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
       if (msg === 'REVIEW_ALREADY_SUBMITTED') toast.error('You already reviewed this job.')
@@ -94,7 +62,6 @@ export default function DashboardReviewsPage() {
     const avg = techReviews.length
       ? (techReviews.reduce((s: number, r: { rating: number }) => s + r.rating, 0) / techReviews.length).toFixed(1)
       : '—'
-
     return (
       <div className="flex min-h-screen bg-gray-50">
         <DashboardSidebar />
@@ -103,8 +70,6 @@ export default function DashboardReviewsPage() {
             <h1 className="text-2xl font-bold text-gray-900">My Reviews</h1>
             <p className="text-gray-500 text-sm mt-0.5">Customer reviews about your work</p>
           </div>
-
-          {/* Summary */}
           {techReviews.length > 0 && (
             <div className="bg-white rounded-2xl shadow-card border border-gray-100 p-5 mb-6 flex items-center gap-6">
               <div className="text-center">
@@ -130,30 +95,27 @@ export default function DashboardReviewsPage() {
               </div>
             </div>
           )}
-
-          {loadingTechReviews ? (
+          {isLoading ? (
             <div className="space-y-3">{[1,2].map(i => <div key={i} className="h-24 bg-gray-100 rounded-xl animate-pulse" />)}</div>
           ) : techReviews.length === 0 ? (
             <div className="text-center py-16">
               <Star className="w-14 h-14 text-gray-200 mx-auto mb-3" />
               <h3 className="text-lg font-semibold text-gray-700 mb-1">No reviews yet</h3>
-              <p className="text-gray-500 text-sm">Complete jobs to start receiving reviews from customers.</p>
+              <p className="text-gray-500 text-sm">Complete jobs to start receiving reviews.</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {techReviews.map((r: { id:string; rating:number; comment?:string; customerId:string; createdAt:string }) => (
+              {techReviews.map((r: { id: string; rating: number; comment?: string; createdAt: string }) => (
                 <div key={r.id} className="bg-white rounded-2xl shadow-card border border-gray-100 p-5">
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">
-                      C
-                    </div>
+                    <div className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0">C</div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
                         <p className="font-semibold text-gray-800 text-sm">Customer</p>
                         <p className="text-xs text-gray-400">{formatDate(r.createdAt)}</p>
                       </div>
                       <StarRating value={r.rating} />
-                      {r.comment && <p className="text-sm text-gray-600 mt-2 leading-relaxed">&ldquo;{r.comment}&rdquo;</p>}
+                      {r.comment && <p className="text-sm text-gray-600 mt-2">&ldquo;{r.comment}&rdquo;</p>}
                     </div>
                   </div>
                 </div>
@@ -174,33 +136,23 @@ export default function DashboardReviewsPage() {
           <h1 className="text-2xl font-bold text-gray-900">Reviews</h1>
           <p className="text-gray-500 text-sm mt-0.5">Rate your completed services</p>
         </div>
-
-        {/* Submit review form */}
         <div className="bg-white rounded-2xl shadow-card border border-gray-100 p-6 mb-6">
           <h2 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
             <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" /> Write a Review
           </h2>
-          <form onSubmit={handleSubmitReview} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Job ID</label>
-                <input
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 font-mono"
-                  placeholder="Paste job ID from your bookings"
-                  value={form.jobId}
-                  onChange={e => setForm(f => ({ ...f, jobId: e.target.value.trim() }))}
-                  required
-                />
+                <input className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 font-mono"
+                  placeholder="Paste job ID from My Bookings"
+                  value={form.jobId} onChange={e => setForm(f => ({ ...f, jobId: e.target.value.trim() }))} required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">Technician ID</label>
-                <input
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 font-mono"
+                <input className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 font-mono"
                   placeholder="Technician ID from your booking"
-                  value={form.technicianId}
-                  onChange={e => setForm(f => ({ ...f, technicianId: e.target.value.trim() }))}
-                  required
-                />
+                  value={form.technicianId} onChange={e => setForm(f => ({ ...f, technicianId: e.target.value.trim() }))} required />
               </div>
             </div>
             <div>
@@ -209,13 +161,9 @@ export default function DashboardReviewsPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Comment (optional)</label>
-              <textarea
-                rows={3}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
-                placeholder="Share your experience with this technician..."
-                value={form.comment}
-                onChange={e => setForm(f => ({ ...f, comment: e.target.value }))}
-              />
+              <textarea rows={3} className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                placeholder="Share your experience..."
+                value={form.comment} onChange={e => setForm(f => ({ ...f, comment: e.target.value }))} />
             </div>
             <button type="submit" disabled={submitting || form.rating === 0}
               className="bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2 transition-colors disabled:opacity-60">
@@ -224,8 +172,6 @@ export default function DashboardReviewsPage() {
             </button>
           </form>
         </div>
-
-        {/* Info card */}
         <div className="bg-primary-50 border border-primary-100 rounded-2xl p-5">
           <h3 className="font-bold text-primary-800 text-sm mb-2 flex items-center gap-2">
             <MessageSquare className="w-4 h-4" /> How to find your Job ID and Technician ID
@@ -235,7 +181,6 @@ export default function DashboardReviewsPage() {
             <li>Find the completed booking you want to review</li>
             <li>Click <strong>View</strong> to see the full details</li>
             <li>Copy the Job ID and Technician ID from that page</li>
-            <li>Paste them above and submit your review</li>
           </ol>
         </div>
       </main>
