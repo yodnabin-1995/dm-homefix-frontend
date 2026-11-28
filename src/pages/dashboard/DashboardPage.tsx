@@ -17,25 +17,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 
-const bookingChartData = [
-  { month: 'Jun', bookings: 1 }, { month: 'Jul', bookings: 2 },
-  { month: 'Aug', bookings: 2 }, { month: 'Sep', bookings: 3 },
-  { month: 'Oct', bookings: 4 }, { month: 'Nov', bookings: 5 },
-]
-
-const pieData = [
-  { name: 'Plumbing',   value: 30, color: '#3b82f6' },
-  { name: 'Electrical', value: 25, color: '#f97316' },
-  { name: 'Painting',   value: 20, color: '#8b5cf6' },
-  { name: 'Cleaning',   value: 15, color: '#10b981' },
-  { name: 'Others',     value: 10, color: '#9ca3af' },
-]
-
-const mockTechNames: Record<number, string> = {
-  0: 'Getachew Asrat',
-  1: 'Alemu Bekele',
-  2: 'Mekdes Tadesse',
-}
+const PIE_COLORS = ['#3b82f6', '#f97316', '#8b5cf6', '#10b981', '#9ca3af']
 
 export default function DashboardPage() {
   const { user, logout } = useAuthStore()
@@ -53,12 +35,31 @@ export default function DashboardPage() {
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
 
-  const { data: bookings = [] } = useQuery({
+  const { data: bookings = [] } = useQuery<{
+    id: string; serviceCategoryId: string; preferredSchedule: string; status: string;
+  }[]>({
     queryKey: ['my-bookings'],
     queryFn: () => bookingApi.get('/bookings').then(r => r.data),
   })
 
-  const completed = bookings.filter((b: { status: string }) => b.status === 'COMPLETED').length
+  const completed = bookings.filter(b => b.status === 'COMPLETED').length
+
+  // Booking trend from real data
+  const bookingsByMonth = bookings.reduce<Record<string, number>>((acc, b) => {
+    const month = new Date(b.preferredSchedule).toLocaleString('en-US', { month: 'short' })
+    acc[month] = (acc[month] ?? 0) + 1
+    return acc
+  }, {})
+  const bookingChartData = Object.entries(bookingsByMonth).map(([month, count]) => ({ month, bookings: count }))
+
+  // Services breakdown from real data
+  const serviceCount = bookings.reduce<Record<string, number>>((acc, b) => {
+    acc[b.serviceCategoryId] = (acc[b.serviceCategoryId] ?? 0) + 1
+    return acc
+  }, {})
+  const pieData = Object.entries(serviceCount).map(([name, value]) => ({ name, value }))
+
+  const recentBookings = bookings.slice(0, 3)
 
   return (
     <div className="flex min-h-screen bg-gray-50">
@@ -68,14 +69,13 @@ export default function DashboardPage() {
         {/* Top navbar */}
         <div className="bg-white border-b border-gray-100 px-6 h-14 flex items-center justify-between shadow-sm sticky top-0 z-10">
           <div className="flex items-center gap-6 text-sm font-medium text-gray-600">
-            {([['/', 'Home'], ['/services', 'Services'], ['/technicians', 'Find a Technician'], ['/about', 'About'], ['/reviews', 'Reviews'], ['/contact', 'Contact']] as [string,string][]).map(([to, label]) => (
+            {([['/', 'Home'], ['/services', 'Services'], ['/technicians', 'Find a Technician'], ['/about', 'About'], ['/reviews', 'Reviews'], ['/contact', 'Contact']] as [string, string][]).map(([to, label]) => (
               <Link key={to} to={to} className="hover:text-primary-600 transition-colors whitespace-nowrap">{label}</Link>
             ))}
           </div>
           <div className="flex items-center gap-3">
             <Link to="/dashboard/notifications" className="relative p-1.5 hover:bg-gray-100 rounded-full transition-colors">
               <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-orange-500 text-white text-xs rounded-full flex items-center justify-center font-bold">2</span>
             </Link>
             <div className="relative" ref={userMenuRef}>
               <button onClick={() => setTopUserOpen(o => !o)}
@@ -124,10 +124,10 @@ export default function DashboardPage() {
 
           {/* Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="Total Bookings"     value={bookings.length || 5} icon={CalendarCheck} iconColor="text-primary-600" iconBg="bg-primary-50" trend={{ value: '+20%', positive: true }} />
-            <StatCard title="Completed Services" value={completed || 4}       icon={CheckCircle}   iconColor="text-green-600"   iconBg="bg-green-50"   trend={{ value: '+33%', positive: true }} />
-            <StatCard title="Your Rating"        value="4.8"                  icon={Star}          iconColor="text-yellow-500"  iconBg="bg-yellow-50"  subtitle="(120 reviews)" />
-            <StatCard title="Total Spent"        value="ETB 2,500"            icon={Wallet}        iconColor="text-purple-600"  iconBg="bg-purple-50" />
+            <StatCard title="Total Bookings"     value={bookings.length} icon={CalendarCheck} iconColor="text-primary-600" iconBg="bg-primary-50" />
+            <StatCard title="Completed Services" value={completed}       icon={CheckCircle}   iconColor="text-green-600"   iconBg="bg-green-50" />
+            <StatCard title="Your Rating"        value="—"               icon={Star}          iconColor="text-yellow-500"  iconBg="bg-yellow-50" subtitle="No ratings yet" />
+            <StatCard title="Total Spent"        value="ETB 0"           icon={Wallet}        iconColor="text-purple-600"  iconBg="bg-purple-50" />
           </div>
 
           {/* Charts */}
@@ -137,57 +137,56 @@ export default function DashboardPage() {
                 <h2 className="font-bold text-gray-900 text-sm flex items-center gap-2">
                   <CalendarDays className="w-4 h-4 text-primary-600" /> Your Booking Overview
                 </h2>
-                <select className="text-xs border border-gray-200 rounded-lg px-2 py-1 outline-none text-gray-500 bg-white">
-                  <option>Last 6 Months</option>
-                </select>
               </div>
-              <ResponsiveContainer width="100%" height={160}>
-                <AreaChart data={bookingChartData}>
-                  <defs>
-                    <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor="#1d4ed8" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="#1d4ed8" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                  <XAxis dataKey="month" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} width={20} />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="bookings" stroke="#1d4ed8" strokeWidth={2} fill="url(#grad)" dot={{ fill: '#1d4ed8', r: 3 }} />
-                </AreaChart>
-              </ResponsiveContainer>
+              {bookingChartData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={160}>
+                  <AreaChart data={bookingChartData}>
+                    <defs>
+                      <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%"  stopColor="#1d4ed8" stopOpacity={0.15} />
+                        <stop offset="95%" stopColor="#1d4ed8" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                    <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} width={20} />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="bookings" stroke="#1d4ed8" strokeWidth={2} fill="url(#grad)" dot={{ fill: '#1d4ed8', r: 3 }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-40 flex items-center justify-center text-gray-400 text-sm">No booking history yet</div>
+              )}
             </div>
 
             <div className="card">
-              <h2 className="font-bold text-gray-900 text-sm mb-3">Services Distribution</h2>
-              <div className="flex justify-center mb-2">
-                <div className="relative">
-                  <ResponsiveContainer width={140} height={140}>
-                    <PieChart>
-                      <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} dataKey="value">
-                        {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <p className="text-sm font-bold text-gray-800">100%</p>
-                      <p className="text-xs text-gray-400">Services</p>
-                    </div>
+              <h2 className="font-bold text-gray-900 text-sm mb-3">Services Used</h2>
+              {pieData.length > 0 ? (
+                <>
+                  <div className="flex justify-center mb-2">
+                    <ResponsiveContainer width={140} height={140}>
+                      <PieChart>
+                        <Pie data={pieData} cx="50%" cy="50%" innerRadius={40} outerRadius={65} dataKey="value">
+                          {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                        </Pie>
+                      </PieChart>
+                    </ResponsiveContainer>
                   </div>
-                </div>
-              </div>
-              <div className="space-y-1">
-                {pieData.map(d => (
-                  <div key={d.name} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ background: d.color }} />
-                      <span className="text-gray-600">{d.name}</span>
-                    </div>
-                    <span className="font-semibold text-gray-700">{d.value}%</span>
+                  <div className="space-y-1">
+                    {pieData.map((d, i) => (
+                      <div key={d.name} className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-1.5">
+                          <div className="w-2.5 h-2.5 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                          <span className="text-gray-600 truncate max-w-[100px]">{d.name}</span>
+                        </div>
+                        <span className="font-semibold text-gray-700">{d.value}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </>
+              ) : (
+                <div className="h-40 flex items-center justify-center text-gray-400 text-sm">No services booked yet</div>
+              )}
             </div>
 
             <div className="relative rounded-2xl overflow-hidden shadow-md">
@@ -217,50 +216,46 @@ export default function DashboardPage() {
                 <h2 className="font-bold text-gray-900">Recent Bookings</h2>
                 <Link to="/dashboard/bookings" className="text-xs text-primary-600 font-semibold hover:underline">View All</Link>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 border-y border-gray-100">
-                    <tr>{['#','Service','Technician','Date & Time','Status','Action'].map(h => (
-                      <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
-                    ))}</tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {bookings.length > 0 ? bookings.slice(0,3).map((b: { id:string; serviceCategoryId:string; preferredSchedule:string; status:string }, i:number) => (
-                      <tr key={b.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3 text-gray-500 text-xs">{i+1}</td>
-                        <td className="px-4 py-3 font-semibold text-gray-800">{b.serviceCategoryId}</td>
-                        <td className="px-4 py-3 text-gray-600">{mockTechNames[i] ?? 'Technician'}</td>
-                        <td className="px-4 py-3 text-gray-500 text-xs">{formatDateTime(b.preferredSchedule)}</td>
-                        <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
-                        <td className="px-4 py-3"><Link to="/dashboard/bookings" className="text-xs border border-gray-300 text-gray-600 px-3 py-1 rounded-full hover:bg-gray-50 font-medium">View</Link></td>
-                      </tr>
-                    )) : [
-                      { id:1, service:'Plumbing',   tech:'Getachew Asrat', date:'Nov 30, 2025 - 09:00 AM', status:'PENDING'   },
-                      { id:2, service:'Electrical', tech:'Alemu Bekele',   date:'Nov 28, 2025 - 02:00 PM', status:'CONFIRMED' },
-                      { id:3, service:'Painting',   tech:'Mekdes Tadesse', date:'Nov 25, 2025 - 10:00 AM', status:'COMPLETED' },
-                    ].map(row => (
-                      <tr key={row.id} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-4 py-3 text-gray-500 text-xs">{row.id}</td>
-                        <td className="px-4 py-3 font-semibold text-gray-800">{row.service}</td>
-                        <td className="px-4 py-3 text-gray-600">{row.tech}</td>
-                        <td className="px-4 py-3 text-gray-500 text-xs">{row.date}</td>
-                        <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
-                        <td className="px-4 py-3"><button className="text-xs border border-gray-300 text-gray-600 px-3 py-1 rounded-full hover:bg-gray-50 font-medium">View</button></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              {recentBookings.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="bg-gray-50 border-y border-gray-100">
+                      <tr>{['#', 'Service', 'Date & Time', 'Status', 'Action'].map(h => (
+                        <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
+                      ))}</tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-50">
+                      {recentBookings.map((b, i) => (
+                        <tr key={b.id} className="hover:bg-gray-50 transition-colors">
+                          <td className="px-4 py-3 text-gray-500 text-xs">{i + 1}</td>
+                          <td className="px-4 py-3 font-semibold text-gray-800">{b.serviceCategoryId}</td>
+                          <td className="px-4 py-3 text-gray-500 text-xs">{formatDateTime(b.preferredSchedule)}</td>
+                          <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
+                          <td className="px-4 py-3">
+                            <Link to="/dashboard/bookings" className="text-xs border border-gray-300 text-gray-600 px-3 py-1 rounded-full hover:bg-gray-50 font-medium">View</Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="text-center py-10 text-gray-400">
+                  <CalendarCheck className="w-10 h-10 mx-auto mb-2 opacity-30" />
+                  <p className="text-sm font-medium">No bookings yet</p>
+                  <Link to="/book" className="text-primary-600 text-xs font-semibold hover:underline mt-1 inline-block">Book your first service</Link>
+                </div>
+              )}
             </div>
 
             <div className="card">
               <h2 className="font-bold text-gray-900 mb-4">Quick Actions</h2>
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { label:'Book a Service',   to:'/book',               Icon:CalendarCheck, bg:'bg-primary-50', color:'text-primary-600' },
-                  { label:'Find Technician',  to:'/technicians',         Icon:Wrench,        bg:'bg-orange-50',  color:'text-orange-600'  },
-                  { label:'View Reviews',     to:'/reviews',             Icon:Star,          bg:'bg-yellow-50',  color:'text-yellow-600'  },
-                  { label:'Get Support',      to:'/dashboard/support',   Icon:Headphones,    bg:'bg-green-50',   color:'text-green-600'   },
+                  { label: 'Book a Service',  to: '/book',             Icon: CalendarCheck, bg: 'bg-primary-50', color: 'text-primary-600' },
+                  { label: 'Find Technician', to: '/technicians',      Icon: Wrench,        bg: 'bg-orange-50',  color: 'text-orange-600'  },
+                  { label: 'View Reviews',    to: '/reviews',          Icon: Star,          bg: 'bg-yellow-50',  color: 'text-yellow-600'  },
+                  { label: 'Get Support',     to: '/dashboard/support',Icon: Headphones,    bg: 'bg-green-50',   color: 'text-green-600'   },
                 ].map(({ label, to, Icon, bg, color }) => (
                   <Link key={label} to={to} className={`flex flex-col items-center gap-2 p-4 ${bg} rounded-2xl hover:scale-105 transition-transform text-center`}>
                     <Icon className={`w-6 h-6 ${color}`} />
