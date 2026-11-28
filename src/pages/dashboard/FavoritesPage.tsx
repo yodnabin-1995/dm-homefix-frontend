@@ -1,28 +1,18 @@
 ﻿import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import { Link } from 'react-router-dom'
-import { Heart, MapPin, Star, CheckCircle } from 'lucide-react'
+import { Heart, MapPin, Star, CheckCircle, Wrench } from 'lucide-react'
+import { accountApi } from '../../lib/api'
 import toast from 'react-hot-toast'
 
-// Favorites are stored locally (no backend endpoint yet)
-// Users can save technicians they like
 const STORAGE_KEY = 'dm_favorites'
 
-interface FavTechnician {
-  id: string
-  name: string
-  specialty: string
-  rating: number
-  reviews: number
-  location: string
-  rate: number
+interface Technician {
+  id: string; firstName: string; lastName: string;
+  specialization?: string; rating?: number; totalJobs?: number;
+  rate?: number; status: string; avatarUrl?: string; serviceLocation?: string;
 }
-
-const sampleTechs: FavTechnician[] = [
-  { id:'1', name:'Getachew Asrat',  specialty:'Plumber & Electrical',  rating:4.8, reviews:320, location:'Debre Markos', rate:300 },
-  { id:'2', name:'Alemu Bekele',    specialty:'Electrical & Carpentry', rating:4.8, reviews:198, location:'Debre Markos', rate:300 },
-  { id:'4', name:'Biniam Birhanu',  specialty:'AC Repair & Electrical', rating:4.9, reviews:412, location:'Debre Markos', rate:350 },
-]
 
 function getStoredFavs(): string[] {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') } catch { return [] }
@@ -32,13 +22,14 @@ function storeFavs(ids: string[]) {
 }
 
 export default function FavoritesPage() {
-  const [favIds, setFavIds] = useState<string[]>(() => {
-    const stored = getStoredFavs()
-    // If no stored favorites yet, show all samples as favorites by default
-    return stored.length > 0 ? stored : sampleTechs.map(t => t.id)
+  const [favIds, setFavIds] = useState<string[]>(getStoredFavs)
+
+  const { data: techs = [], isLoading } = useQuery<Technician[]>({
+    queryKey: ['technicians-for-favorites'],
+    queryFn: () => accountApi.get('/admin/users?role=TECHNICIAN').then(r => r.data),
   })
 
-  const favorites = sampleTechs.filter(t => favIds.includes(t.id))
+  const favorites = techs.filter(t => favIds.includes(t.id))
 
   function removeFavorite(id: string) {
     const updated = favIds.filter(f => f !== id)
@@ -58,11 +49,15 @@ export default function FavoritesPage() {
           <p className="text-gray-500 text-sm mt-0.5">Your saved technicians for quick booking</p>
         </div>
 
-        {favorites.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="card h-48 animate-pulse bg-gray-100" />)}
+          </div>
+        ) : favorites.length === 0 ? (
           <div className="text-center py-24">
             <Heart className="w-16 h-16 text-gray-200 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-gray-700 mb-2">No favorites yet</h3>
-            <p className="text-gray-500 text-sm mb-6">Save technicians you like for quick access</p>
+            <p className="text-gray-500 text-sm mb-6">Go to the Technicians page and save the ones you like.</p>
             <Link to="/technicians" className="bg-primary-600 text-white font-semibold px-6 py-3 rounded-full text-sm">
               Find Technicians
             </Link>
@@ -70,22 +65,27 @@ export default function FavoritesPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {favorites.map(tech => (
-              <div key={tech.id} className="bg-white rounded-2xl shadow-card border border-gray-100 p-5 hover:shadow-md transition-shadow">
-                {/* Top */}
+              <div key={tech.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-primary-400 to-primary-700 rounded-2xl flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
-                    {tech.name.split(' ').map(n => n[0]).join('')}
+                  <div className="relative flex-shrink-0">
+                    {tech.avatarUrl ? (
+                      <img src={tech.avatarUrl} className="w-14 h-14 rounded-2xl object-cover" alt="" />
+                    ) : (
+                      <div className="w-14 h-14 bg-gradient-to-br from-primary-400 to-primary-700 rounded-2xl flex items-center justify-center text-white text-lg font-bold">
+                        {tech.firstName[0]}{tech.lastName[0]}
+                      </div>
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="font-bold text-gray-900 truncate">{tech.name}</h3>
+                      <h3 className="font-bold text-gray-900 truncate">{tech.firstName} {tech.lastName}</h3>
                       <CheckCircle className="w-4 h-4 text-primary-600 flex-shrink-0" />
                     </div>
-                    <p className="text-sm text-gray-500 truncate">{tech.specialty}</p>
+                    <p className="text-sm text-gray-500 truncate">{tech.specialization ?? 'General Technician'}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                      <span className="text-sm font-bold text-gray-800">{tech.rating}</span>
-                      <span className="text-xs text-gray-400">({tech.reviews})</span>
+                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? '—'}</span>
+                      {tech.totalJobs != null && <span className="text-xs text-gray-400">({tech.totalJobs} jobs)</span>}
                     </div>
                   </div>
                   <button onClick={() => removeFavorite(tech.id)}
@@ -94,13 +94,11 @@ export default function FavoritesPage() {
                   </button>
                 </div>
 
-                {/* Info */}
                 <div className="flex items-center gap-3 text-xs text-gray-500 mb-4 pb-4 border-b border-gray-100">
-                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{tech.location}</span>
-                  <span className="font-semibold text-primary-600">ETB {tech.rate}/hr</span>
+                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{tech.serviceLocation ?? 'Debre Markos'}</span>
+                  {tech.rate && <span className="font-semibold text-primary-600">ETB {tech.rate}/hr</span>}
                 </div>
 
-                {/* Actions */}
                 <div className="flex gap-2">
                   <Link to={`/technicians/${tech.id}`}
                     className="flex-1 text-center text-sm font-semibold text-primary-600 border border-primary-200 py-2 rounded-xl hover:bg-primary-50 transition-colors">
@@ -118,12 +116,11 @@ export default function FavoritesPage() {
 
         {favorites.length > 0 && (
           <p className="text-xs text-gray-400 mt-6 text-center">
-            Click the â¤ï¸ icon on any technician to remove from favorites.{' '}
-            <Link to="/technicians" className="text-primary-600 hover:underline">Browse more technicians â†’</Link>
+            Click the heart icon to remove from favorites.{' '}
+            <Link to="/technicians" className="text-primary-600 hover:underline">Browse more technicians</Link>
           </p>
         )}
       </main>
     </div>
   )
 }
-
