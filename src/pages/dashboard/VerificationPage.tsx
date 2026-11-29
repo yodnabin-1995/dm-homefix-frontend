@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { tvApi, accountApi } from '../../lib/api'
+import { tvApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import StatusBadge from '../../components/StatusBadge'
@@ -33,9 +33,9 @@ const STATUS_INFO: Record<string, { icon: React.ComponentType<{className?: strin
 }
 
 function DocUploadField({
-  label, description, fieldKey, value, onChange,
+  label, description, value, onChange,
 }: {
-  label: string; description: string; fieldKey: string;
+  label: string; description: string;
   value: string; onChange: (url: string) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null)
@@ -386,7 +386,6 @@ export default function VerificationPage() {
                   <DocUploadField
                     label="National ID Card (Front & Back)"
                     description="Ethiopian national ID card — both sides in one photo or PDF. Max 10 MB."
-                    fieldKey="nationalIdUrl"
                     value={form.nationalIdUrl}
                     onChange={url => setForm(f=>({...f,nationalIdUrl:url}))}
                   />
@@ -394,7 +393,6 @@ export default function VerificationPage() {
                   <DocUploadField
                     label="Trade / Vocational Certificate"
                     description="TVET certificate, university degree, or apprenticeship completion letter relevant to your service. Max 10 MB."
-                    fieldKey="certificateUrl"
                     value={form.certificateUrl}
                     onChange={url => setForm(f=>({...f,certificateUrl:url}))}
                   />
@@ -402,7 +400,6 @@ export default function VerificationPage() {
                   <DocUploadField
                     label="Face / Profile Photo"
                     description="A clear photo of your face — must match your National ID. JPEG or PNG only."
-                    fieldKey="profilePhotoUrl"
                     value={form.profilePhotoUrl}
                     onChange={url => setForm(f=>({...f,profilePhotoUrl:url}))}
                   />
@@ -513,4 +510,5 @@ export default function VerificationPage() {
     </div>
   )
 }
+
 

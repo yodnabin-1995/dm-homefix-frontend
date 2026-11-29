@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import { Link } from 'react-router-dom'
-import { Heart, MapPin, Star, CheckCircle, Wrench } from 'lucide-react'
+import { Heart, MapPin, Star, CheckCircle } from 'lucide-react'
 import { accountApi } from '../../lib/api'
 import toast from 'react-hot-toast'
 
@@ -84,7 +84,7 @@ export default function FavoritesPage() {
                     <p className="text-sm text-gray-500 truncate">{tech.specialization ?? 'General Technician'}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? '—'}</span>
+                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? 'ï¿½'}</span>
                       {tech.totalJobs != null && <span className="text-xs text-gray-400">({tech.totalJobs} jobs)</span>}
                     </div>
                   </div>
