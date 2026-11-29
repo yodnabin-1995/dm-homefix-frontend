@@ -62,14 +62,17 @@ export default function DashboardPage() {
   const recentBookings = bookings.slice(0, 3)
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-y-auto">
 
         {/* Top navbar */}
         <div className="bg-white border-b border-gray-100 px-6 h-14 flex items-center justify-between shadow-sm sticky top-0 z-10">
           <div className="flex items-center gap-6 text-sm font-medium text-gray-600">
-            {([['/', 'Home'], ['/services', 'Services'], ['/technicians', 'Find a Technician'], ['/about', 'About'], ['/reviews', 'Reviews'], ['/contact', 'Contact']] as [string, string][]).map(([to, label]) => (
+            {(user?.role === 'TECHNICIAN'
+              ? ([['/', 'Home'], ['/dashboard/jobs', 'My Jobs'], ['/dashboard/bookings', 'Bookings'], ['/reviews', 'Reviews'], ['/contact', 'Contact']] as [string, string][])
+              : ([['/', 'Home'], ['/services', 'Services'], ['/technicians', 'Find a Technician'], ['/about', 'About'], ['/reviews', 'Reviews'], ['/contact', 'Contact']] as [string, string][])
+            ).map(([to, label]) => (
               <Link key={to} to={to} className="hover:text-primary-600 transition-colors whitespace-nowrap">{label}</Link>
             ))}
           </div>

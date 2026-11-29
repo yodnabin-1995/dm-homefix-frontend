@@ -1,9 +1,19 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2, AlertCircle, Mail, Lock, CheckCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import toast from 'react-hot-toast'
 import Logo from '../../components/Logo'
+
+type FieldError = { identifier?: string; password?: string }
+
+function InlineError({ msg }: { msg?: string }) {
+  if (!msg) return null
+  return (
+    <p className="flex items-center gap-1.5 text-red-600 text-xs mt-1.5 font-medium">
+      <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />{msg}
+    </p>
+  )
+}
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -11,70 +21,144 @@ export default function LoginPage() {
   const [form, setForm] = useState({ identifier: '', password: '' })
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<FieldError>({})
+  const [globalError, setGlobalError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  function validate(): boolean {
+    const errors: FieldError = {}
+    if (!form.identifier.trim()) errors.identifier = 'Email or phone number is required'
+    else if (!/^[\w.+-]+@[\w-]+\.[a-z]{2,}$/i.test(form.identifier) && !/^\+?[0-9]{9,15}$/.test(form.identifier))
+      errors.identifier = 'Enter a valid email address or phone number'
+    if (!form.password) errors.password = 'Password is required'
+    else if (form.password.length < 8) errors.password = 'Password must be at least 8 characters'
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault(); setLoading(true)
+    e.preventDefault()
+    setGlobalError('')
+    setSuccess('')
+    if (!validate()) return
+    setLoading(true)
     try {
       const user = await login(form.identifier, form.password)
-      toast.success(`Welcome back, ${user.firstName}!`)
-      navigate(user.role === 'ADMIN' ? '/admin' : '/dashboard')
+      setSuccess(`Welcome back, ${user.firstName}! Redirecting…`)
+      setTimeout(() => navigate('/dashboard'), 800)
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
-      toast.error(msg === 'INVALID_CREDENTIALS' ? 'Invalid email or password' : 'Login failed. Try again.')
+      const status = (err as { response?: { status?: number; data?: { message?: string } } })?.response?.status
+      const msg    = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      if (status === 401 || msg === 'INVALID_CREDENTIALS') {
+        setFieldErrors({ password: 'Incorrect email or password. Please try again.' })
+      } else if (msg === 'ACCOUNT_SUSPENDED') {
+        setGlobalError('Your account has been suspended. Contact support for help.')
+      } else if (msg === 'ACCOUNT_DEACTIVATED') {
+        setGlobalError('This account has been deactivated. Contact support.')
+      } else if (status === 0 || !status) {
+        setGlobalError('Cannot connect to server. Check your internet connection.')
+      } else {
+        setGlobalError('Login failed. Please try again.')
+      }
     } finally { setLoading(false) }
   }
 
   return (
     <div className="min-h-screen flex">
-      {/* Left form */}
+      {/* Left — form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
           <div className="mb-8"><Logo size="lg" /></div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome Back!</h1>
-          <p className="text-gray-500 text-sm mb-8">Sign in to your account to continue</p>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
-              <input type="text" className="input" placeholder="you@example.com" value={form.identifier}
-                onChange={e => setForm(f => ({ ...f, identifier: e.target.value }))} required />
+          <p className="text-gray-500 text-sm mb-8">Sign in to your DM HomeFix account</p>
+
+          {/* Global error banner */}
+          {globalError && (
+            <div className="mb-5 flex items-start gap-3 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span>{globalError}</span>
             </div>
+          )}
+
+          {/* Success banner */}
+          {success && (
+            <div className="mb-5 flex items-center gap-3 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3 rounded-xl">
+              <CheckCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{success}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            {/* Email / Phone */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                Email Address or Phone
+              </label>
               <div className="relative">
-                <input type={showPass ? 'text' : 'password'} className="input pr-10" placeholder="Enter your password"
-                  value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} required minLength={8} />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  className={`input pl-9 ${fieldErrors.identifier ? 'border-red-400 focus:ring-red-400' : ''}`}
+                  placeholder="you@example.com or +251..."
+                  value={form.identifier}
+                  onChange={e => { setForm(f => ({ ...f, identifier: e.target.value })); setFieldErrors(fe => ({ ...fe, identifier: undefined })); setGlobalError('') }}
+                />
+              </div>
+              <InlineError msg={fieldErrors.identifier} />
+            </div>
+
+            {/* Password */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-sm font-semibold text-gray-700">Password</label>
+                <a href="#" className="text-xs text-primary-600 hover:underline">Forgot Password?</a>
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  className={`input pl-9 pr-10 ${fieldErrors.password ? 'border-red-400 focus:ring-red-400' : ''}`}
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={e => { setForm(f => ({ ...f, password: e.target.value })); setFieldErrors(fe => ({ ...fe, password: undefined })); setGlobalError('') }}
+                />
+                <button type="button" onClick={() => setShowPass(s => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <div className="flex justify-end mt-1.5">
-                <a href="#" className="text-xs text-primary-600 hover:underline">Forgot Password?</a>
-              </div>
+              <InlineError msg={fieldErrors.password} />
             </div>
+
+            {/* Remember me */}
             <div className="flex items-center gap-2">
               <input type="checkbox" id="remember" className="rounded border-gray-300 text-primary-600" />
               <label htmlFor="remember" className="text-sm text-gray-600">Remember me</label>
             </div>
+
             <button type="submit" disabled={loading}
-              className="bg-primary-600 hover:bg-primary-700 text-white font-semibold w-full flex items-center justify-center gap-2 py-3 rounded-xl text-base transition-colors disabled:opacity-60">
+              className="bg-primary-600 hover:bg-primary-700 text-white font-semibold w-full flex items-center justify-center gap-2 py-3 rounded-xl text-base transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {loading ? 'Signing in...' : 'Sign In →'}
+              {loading ? 'Signing in…' : 'Sign In →'}
             </button>
           </form>
+
           <p className="text-center text-sm text-gray-600 mt-6">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link to="/auth/register" className="text-primary-600 font-semibold hover:underline">Sign Up</Link>
           </p>
         </div>
       </div>
-      {/* Right hero */}
+
+      {/* Right — hero */}
       <div className="hidden lg:block lg:w-1/2 relative">
         <img src="/images/background.png" alt="DM HomeFix" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary-900/65" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-12">
-          <Logo size="lg" className="mb-6 justify-center" />
           <h2 className="text-3xl font-bold mb-3">Fix It Right. Live Better.</h2>
-          <p className="text-white/75 text-base max-w-sm">Join thousands of satisfied customers in Debre Markos getting fast, reliable home repair services.</p>
+          <p className="text-white/75 text-base max-w-sm">
+            Join thousands of satisfied customers in Debre Markos getting fast, reliable home repair services.
+          </p>
           <div className="mt-8 grid grid-cols-3 gap-6 w-full max-w-sm">
             {[['10K+','Customers'],['98%','Satisfaction'],['500+','Technicians']].map(([v,l]) => (
               <div key={l} className="text-center">

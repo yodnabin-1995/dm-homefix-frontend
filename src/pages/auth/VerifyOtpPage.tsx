@@ -12,6 +12,7 @@ export default function VerifyOtpPage() {
 
   const accountId = searchParams.get('accountId') || ''
   const email     = searchParams.get('email')     || ''
+  const devOtp    = searchParams.get('otp')       || ''  // present when email delivery failed
 
   const [otp,       setOtp]       = useState('')
   const [loading,   setLoading]   = useState(false)
@@ -67,6 +68,21 @@ export default function VerifyOtpPage() {
             📧 Check your inbox — the email arrives within 1 minute.<br />
             <span className="text-xs text-blue-500 mt-1 block">If you don&apos;t see it, check your Spam / Junk folder.</span>
           </div>
+
+          {/* Show OTP directly when email delivery failed */}
+          {devOtp && (
+            <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-4 mb-6">
+              <p className="text-xs font-semibold text-orange-700 mb-2 uppercase tracking-wide">
+                Email delivery failed — use this code
+              </p>
+              <div className="text-3xl font-black tracking-[0.4em] text-orange-800 font-mono text-center py-2 bg-white rounded-lg border border-orange-200">
+                {devOtp}
+              </div>
+              <p className="text-xs text-orange-500 mt-2 text-center">
+                Copy the code above into the field below
+              </p>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

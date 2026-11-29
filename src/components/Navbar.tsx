@@ -14,14 +14,26 @@ export default function Navbar() {
   const [langOpen, setLangOpen]   = useState(false)
   const [lang,     setLang]       = useState('EN')
 
-  const navLinks: [string, string][] = [
-    ['/',            'Home'],
-    ['/services',    'Services'],
-    ['/technicians', 'Find a Technician'],
-    ['/about',       'About'],
-    ['/reviews',     'Reviews'],
-    ['/contact',     'Contact'],
-  ]
+  const isTechnician = user?.role === 'TECHNICIAN'
+
+  // Customers see booking/discovery links; technicians see work-related links
+  const navLinks: [string, string][] = isTechnician
+    ? [
+        ['/',                   'Home'],
+        ['/dashboard/jobs',     'My Jobs'],
+        ['/dashboard/bookings', 'Bookings'],
+        ['/reviews',            'Reviews'],
+        ['/about',              'About'],
+        ['/contact',            'Contact'],
+      ]
+    : [
+        ['/',            'Home'],
+        ['/services',    'Services'],
+        ['/technicians', 'Find a Technician'],
+        ['/about',       'About'],
+        ['/reviews',     'Reviews'],
+        ['/contact',     'Contact'],
+      ]
 
   return (
     <header className="w-full z-50 sticky top-0">

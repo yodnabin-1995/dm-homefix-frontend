@@ -37,9 +37,9 @@ export default function SupportPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-6">
+      <main className="flex-1 overflow-y-auto p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Headphones className="w-6 h-6 text-primary-600" /> Help & Support
@@ -140,3 +140,4 @@ export default function SupportPage() {
     </div>
   )
 }
+

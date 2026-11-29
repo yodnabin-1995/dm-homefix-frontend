@@ -12,9 +12,9 @@ export default function BookingsPage() {
     queryFn: () => bookingApi.get('/bookings').then(r => r.data),
   })
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-6">
+      <main className="flex-1 overflow-y-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">My Bookings</h1>
@@ -63,3 +63,4 @@ export default function BookingsPage() {
     </div>
   )
 }
+

@@ -7,9 +7,9 @@ export default function SettingsPage() {
   const [lang, setLang] = useState('en')
   const [notifs, setNotifs] = useState({ email: true, sms: false, inApp: true })
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-6 max-w-2xl space-y-6">
+      <main className="flex-1 overflow-y-auto p-6 max-w-2xl space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
           <p className="text-gray-500 text-sm mt-0.5">Manage your account preferences</p>
@@ -50,3 +50,4 @@ export default function SettingsPage() {
     </div>
   )
 }
+

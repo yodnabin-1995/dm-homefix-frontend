@@ -19,9 +19,9 @@ export default function JobsPage() {
     onError: () => toast.error('Failed to update'),
   })
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-6">
+      <main className="flex-1 overflow-y-auto p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">My Jobs</h1>
           <p className="text-gray-500 text-sm">Track and update your assigned jobs</p>
@@ -61,3 +61,4 @@ export default function JobsPage() {
     </div>
   )
 }
+

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import { Link } from 'react-router-dom'
@@ -39,9 +39,9 @@ export default function FavoritesPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto p-6">
+      <main className="flex-1 overflow-y-auto p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
             <Heart className="w-6 h-6 text-red-500 fill-red-500" /> Favorites
@@ -84,7 +84,7 @@ export default function FavoritesPage() {
                     <p className="text-sm text-gray-500 truncate">{tech.specialization ?? 'General Technician'}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? '—'}</span>
+                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? '�'}</span>
                       {tech.totalJobs != null && <span className="text-xs text-gray-400">({tech.totalJobs} jobs)</span>}
                     </div>
                   </div>
@@ -124,3 +124,4 @@ export default function FavoritesPage() {
     </div>
   )
 }
+

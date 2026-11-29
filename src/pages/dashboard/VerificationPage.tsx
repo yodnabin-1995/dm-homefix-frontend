@@ -158,9 +158,9 @@ export default function VerificationPage() {
   const isUser = (user as { trustScore?: number })
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       <DashboardSidebar />
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 overflow-y-auto">
         <div className="max-w-2xl mx-auto p-6">
 
           {/* Header */}
@@ -513,3 +513,4 @@ export default function VerificationPage() {
     </div>
   )
 }
+
