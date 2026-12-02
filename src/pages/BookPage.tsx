@@ -23,7 +23,7 @@ export default function BookPage() {
   const [form, setForm] = useState({ serviceCategoryId: '', serviceName: '', problemDescription: '', location: '', preferredSchedule: '' })
   const [loading, setLoading] = useState(false)
 
-  const { data: cats = [] } = useQuery({ queryKey: ['catalog'], queryFn: () => catalogApi.get('/catalog?lang=en').then(r => r.data) })
+  const { data: cats = [] } = useQuery({ queryKey: ['catalog'], queryFn: () => catalogApi.get(`/catalog?lang=${localStorage.getItem('dm_lang') || 'en'}`).then(r => r.data) })
   const displayCats = cats.length > 0 ? cats.map((c: { id: string; name: string }) => ({ ...c, emoji: '🔧' })) : fallbackCats
 
   async function handleSubmit() {

@@ -8,31 +8,54 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuthStore()
   const navigate = useNavigate()
 
-  // All state at the top — before any JSX
-  const [menuOpen, setMenuOpen]   = useState(false)
-  const [userOpen, setUserOpen]   = useState(false)
-  const [langOpen, setLangOpen]   = useState(false)
-  const [lang,     setLang]       = useState('EN')
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bell, ChevronDown, Globe, Phone, Menu, X, UserCircle } from 'lucide-react'
+import BrandLogo from './BrandLogo'
+import { useAuthStore } from '../store/authStore'
+import { setLanguage } from '../i18n'
+import { useT } from '../hooks/useTranslation'
+import { accountApi } from '../lib/api'
+
+export default function Navbar() {
+  const { user, isAuthenticated, logout, updateUser } = useAuthStore()
+  const navigate = useNavigate()
+  const { t, lang } = useT()
+
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [userOpen, setUserOpen] = useState(false)
+  const [langOpen, setLangOpen] = useState(false)
 
   const isTechnician = user?.role === 'TECHNICIAN'
 
-  // Customers see booking/discovery links; technicians see work-related links
+  async function handleLangChange(code: 'en' | 'am') {
+    setLanguage(code)
+    setLangOpen(false)
+    // Persist to backend if logged in
+    if (isAuthenticated) {
+      try {
+        await accountApi.patch('/profile', { preferredLanguage: code })
+        updateUser({ ...user, preferredLanguage: code } as never)
+      } catch { /* silent */ }
+    }
+  }
+
   const navLinks: [string, string][] = isTechnician
     ? [
-        ['/',                   'Home'],
-        ['/dashboard/jobs',     'My Jobs'],
-        ['/dashboard/bookings', 'Bookings'],
-        ['/reviews',            'Reviews'],
-        ['/about',              'About'],
-        ['/contact',            'Contact'],
+        ['/',                   t('nav.home')],
+        ['/dashboard/jobs',     t('jobs.title')],
+        ['/dashboard/bookings', t('bookings.title')],
+        ['/reviews',            t('nav.reviews')],
+        ['/about',              t('nav.about')],
+        ['/contact',            t('nav.contact')],
       ]
     : [
-        ['/',            'Home'],
-        ['/services',    'Services'],
-        ['/technicians', 'Find a Technician'],
-        ['/about',       'About'],
-        ['/reviews',     'Reviews'],
-        ['/contact',     'Contact'],
+        ['/',            t('nav.home')],
+        ['/services',    t('nav.services')],
+        ['/technicians', t('nav.findTechnician')],
+        ['/about',       t('nav.about')],
+        ['/reviews',     t('nav.reviews')],
+        ['/contact',     t('nav.contact')],
       ]
 
   return (
@@ -56,15 +79,15 @@ export default function Navbar() {
             <button
               onClick={() => setLangOpen(o => !o)}
               className="flex items-center gap-1 border border-white/30 rounded px-2 py-0.5 hover:bg-white/10 transition-colors">
-              <Globe className="w-3 h-3" /> {lang} <ChevronDown className="w-3 h-3" />
+              <Globe className="w-3 h-3" /> {lang.toUpperCase()} <ChevronDown className="w-3 h-3" />
             </button>
             {langOpen && (
               <div className="absolute right-0 top-full mt-1 w-28 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50">
-                {[['EN', 'English'], ['AM', 'አማርኛ']].map(([code, label]) => (
+                {(['en', 'am'] as const).map((code) => (
                   <button key={code}
-                    onClick={() => { setLang(code); setLangOpen(false) }}
+                    onClick={() => handleLangChange(code)}
                     className={`block w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors ${lang === code ? 'font-bold text-primary-600' : ''}`}>
-                    {label}
+                    {code === 'en' ? 'English' : 'አማርኛ'}
                   </button>
                 ))}
               </div>

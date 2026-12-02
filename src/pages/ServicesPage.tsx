@@ -27,7 +27,7 @@ const fallback = [
 ]
 
 export default function ServicesPage() {
-  const { data: cats = [], isLoading } = useQuery({ queryKey: ['catalog'], queryFn: () => catalogApi.get('/catalog?lang=en').then(r => r.data) })
+  const { data: cats = [], isLoading } = useQuery({ queryKey: ['catalog'], queryFn: () => catalogApi.get(`/catalog?lang=${localStorage.getItem('dm_lang') || 'en'}`).then(r => r.data) })
   const display = cats.length > 0 ? cats : fallback
 
   return (

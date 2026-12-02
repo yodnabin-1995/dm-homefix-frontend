@@ -44,7 +44,15 @@ export default function DashboardSidebar() {
   const avgRating = (user as { avgRating?: number })?.avgRating ?? 0
   const totalJobs = (user as { totalJobs?: number })?.totalJobs ?? 0
 
-  useEffect(() => { refreshProfile() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    refreshProfile().then(() => {
+      // Apply user's language preference from profile
+      const pref = (useAuthStore.getState().user as { preferredLanguage?: string })?.preferredLanguage
+      if (pref && pref !== localStorage.getItem('dm_lang')) {
+        import('../i18n').then(({ setLanguage }) => setLanguage(pref as 'en' | 'am'))
+      }
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const { data: unreadData } = useQuery<{ count: number }>({
     queryKey: ['notif-unread-count'],

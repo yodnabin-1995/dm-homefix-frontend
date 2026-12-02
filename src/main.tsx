@@ -5,6 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
 import './index.css'
+import './i18n' // initialize i18next before App renders
+
+// Apply saved language on startup
+const savedLang = localStorage.getItem('dm_lang')
+if (savedLang && savedLang !== 'en') {
+  import('./i18n').then(({ setLanguage }) => setLanguage(savedLang as 'en' | 'am'))
+}
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60000, retry: 1 } },

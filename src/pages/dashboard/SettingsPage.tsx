@@ -1,26 +1,37 @@
 import { useState } from 'react'
+import { useState } from 'react'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import { useAuthStore } from '../../store/authStore'
 import { accountApi } from '../../lib/api'
 import { Bell, Globe, Shield, Loader2, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { setLanguage } from '../../i18n'
+import { useT } from '../../hooks/useTranslation'
 
 export default function SettingsPage() {
-  const { user } = useAuthStore()
+  const { user, updateUser } = useAuthStore()
+  const { t } = useT()
   const [lang, setLang] = useState((user as { preferredLanguage?: string })?.preferredLanguage || 'en')
   const [savingLang, setSavingLang] = useState(false)
 
   const [notifs, setNotifs] = useState({
-    email:         true,
-    sms:           false,
-    inApp:         true,
-    newBooking:    true,
-    jobUpdate:     true,
-    promotions:    false,
+    email:      true, sms: false, inApp: true,
+    newBooking: true, jobUpdate: true, promotions: false,
   })
 
   const [password, setPassword] = useState({ current: '', newPw: '', confirm: '' })
   const [savingPw, setSavingPw] = useState(false)
+
+  async function saveLang() {
+    setSavingLang(true)
+    try {
+      await accountApi.patch('/profile', { preferredLanguage: lang })
+      updateUser({ ...user, preferredLanguage: lang } as never)
+      setLanguage(lang as 'en' | 'am')
+      toast.success(lang === 'am' ? 'ቋንቋ ተቀምጧል!' : 'Language saved!')
+    } catch { toast.error('Failed to save') }
+    finally { setSavingLang(false) }
+  }
 
   async function saveLang() {
     setSavingLang(true)
