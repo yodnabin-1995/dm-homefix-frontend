@@ -35,7 +35,7 @@ const AVAILABILITIES  = [
   { value: 'UNAVAILABLE', label: 'Not Available'   },
 ]
 
-function VerifiedBadge({ type, label }: { type: 'technician' | 'customer'; label: string }) {
+function VerifiedBadge({ label }: { type?: 'technician' | 'customer'; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full">
       <CheckCircle className="w-3.5 h-3.5" />

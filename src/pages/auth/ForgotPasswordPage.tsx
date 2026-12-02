@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
-    if (!email.trim()) { setError('Email address is required'); return }
+    if (!email.trim()) { setError(t('auth.email') + ' is required'); return }
     if (!/^[\w.+-]+@[\w-]+\.[a-z]{2,}$/i.test(email)) { setError('Enter a valid email address'); return }
     setLoading(true)
     try {
@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
       if (data.otp) setDevOtp(data.otp)
       setSent(true)
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError(t('common.error'))
     } finally { setLoading(false) }
   }
 
@@ -43,9 +43,9 @@ export default function ForgotPasswordPage() {
           {!sent ? (
             <>
               <Link to="/auth/login" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 mb-6 w-fit">
-                <ArrowLeft className="w-4 h-4" /> Back to login
+                <ArrowLeft className="w-4 h-4" /> {t('common.back')}
               </Link>
-              <h1 className="text-2xl font-bold text-gray-900 mb-1">Forgot Password?</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('auth.forgotPasswordTitle')}</h1>
               <p className="text-gray-500 text-sm mb-8">
                 Enter your email and we'll send you a 6-digit code to reset your password.
               </p>
@@ -59,7 +59,7 @@ export default function ForgotPasswordPage() {
 
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email Address</label>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">{t('auth.email')}</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
                 <button type="submit" disabled={loading}
                   className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-60">
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loading ? 'Sending code…' : 'Send Reset Code'}
+                  {loading ? t('auth.sending') : t('auth.sendResetCode')}
                 </button>
               </form>
             </>
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
               <div className="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center mb-5">
                 <CheckCircle className="w-7 h-7 text-green-600" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Check your email</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('auth.checkEmail')}</h1>
               <p className="text-gray-500 text-sm mb-6">
                 We sent a 6-digit reset code to <strong>{email}</strong>. It expires in 10 minutes.
               </p>
@@ -102,7 +102,7 @@ export default function ForgotPasswordPage() {
               <Link
                 to={`/auth/reset-password?accountId=${accountId}&email=${encodeURIComponent(email)}${devOtp ? `&otp=${devOtp}` : ''}`}
                 className="w-full block text-center bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl transition-colors">
-                Enter Reset Code →
+                {t('auth.resetPassword')} →
               </Link>
 
               <button onClick={() => { setSent(false); setDevOtp('') }}
@@ -114,7 +114,6 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
 
-      {/* Right hero */}
       <div className="hidden lg:block lg:w-1/2 relative">
         <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary-900/70" />

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { jobApi, reviewApi } from '../../lib/api'
+import { jobApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'

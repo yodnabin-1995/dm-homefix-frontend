@@ -33,15 +33,6 @@ export default function SettingsPage() {
     finally { setSavingLang(false) }
   }
 
-  async function saveLang() {
-    setSavingLang(true)
-    try {
-      await accountApi.patch('/profile', { preferredLanguage: lang })
-      toast.success('Language preference saved!')
-    } catch { toast.error('Failed to save') }
-    finally { setSavingLang(false) }
-  }
-
   async function savePassword() {
     if (!password.current) { toast.error('Enter your current password'); return }
     if (password.newPw.length < 8) { toast.error('New password must be at least 8 characters'); return }

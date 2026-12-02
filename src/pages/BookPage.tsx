@@ -1,4 +1,3 @@
-import { useT } from '../hooks/useTranslation'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { bookingApi, catalogApi } from '../lib/api'

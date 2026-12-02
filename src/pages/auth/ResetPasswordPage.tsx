@@ -37,9 +37,9 @@ export default function ResetPasswordPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { t } = useT()
-  const accountId = searchParams.get('accountId') || ''
-  const email     = searchParams.get('email')     || ''
-  const prefillOtp = searchParams.get('otp')      || ''
+  const accountId  = searchParams.get('accountId') || ''
+  const email      = searchParams.get('email')     || ''
+  const prefillOtp = searchParams.get('otp')       || ''
 
   const [otp, setOtp]               = useState(prefillOtp)
   const [password, setPassword]     = useState('')
@@ -54,7 +54,9 @@ export default function ResetPasswordPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-600 mb-4">Invalid reset link.</p>
-          <Link to="/auth/forgot-password" className="text-primary-600 hover:underline">Request a new code</Link>
+          <Link to="/auth/forgot-password" className="text-primary-600 hover:underline">
+            Request a new code
+          </Link>
         </div>
       </div>
     )
@@ -80,7 +82,7 @@ export default function ResetPasswordPage() {
       if (msg === 'INVALID_OR_EXPIRED_OTP') {
         setFieldErrors({ otp: 'Invalid or expired code. Request a new one.' })
       } else {
-        setError('Reset failed. Please try again.')
+        setError(t('common.error'))
       }
     } finally { setLoading(false) }
   }
@@ -93,7 +95,7 @@ export default function ResetPasswordPage() {
             <BrandLogo variant="full" />
             <AuthLangSwitch />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Reset Your Password</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('auth.resetPassword')}</h1>
           <p className="text-gray-500 text-sm mb-6">
             Enter the code sent to <strong>{email}</strong> and your new password.
           </p>
@@ -111,7 +113,6 @@ export default function ResetPasswordPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            {/* OTP */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">Reset Code</label>
               <input
@@ -124,15 +125,14 @@ export default function ResetPasswordPage() {
               {fieldErrors.otp && <p className="text-red-600 text-xs mt-1.5 flex items-center gap-1"><AlertCircle className="w-3.5 h-3.5" />{fieldErrors.otp}</p>}
             </div>
 
-            {/* New password */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">New Password</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">{t('auth.newPassword')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type={showPass ? 'text' : 'password'}
                   className={`input pl-9 pr-10 ${fieldErrors.password ? 'border-red-400' : ''}`}
-                  placeholder="Create a strong password"
+                  placeholder={t('auth.createPassword')}
                   value={password}
                   onChange={e => { setPassword(e.target.value); setFieldErrors(f=>({...f,password:undefined})) }}
                 />
@@ -145,9 +145,8 @@ export default function ResetPasswordPage() {
               <PasswordStrength password={password} />
             </div>
 
-            {/* Confirm */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Confirm Password</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">{t('auth.confirmPassword')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
@@ -164,7 +163,7 @@ export default function ResetPasswordPage() {
             <button type="submit" disabled={loading || otp.length < 6}
               className="w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-60">
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {loading ? 'Resetting…' : 'Reset Password →'}
+              {loading ? t('auth.resetting') : t('auth.resetBtn')}
             </button>
           </form>
 

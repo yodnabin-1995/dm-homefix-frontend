@@ -2,7 +2,7 @@ import { useT } from '../../hooks/useTranslation'
 import { useState } from 'react'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
-import { Headphones, Mail, Phone, MessageSquare, ChevronDown, ChevronUp, Loader2, Send } from 'lucide-react'
+import { Mail, Phone, MessageSquare, ChevronDown, ChevronUp, Loader2, Send } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import toast from 'react-hot-toast'
 
