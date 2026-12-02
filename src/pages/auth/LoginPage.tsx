@@ -5,7 +5,6 @@ import { useAuth } from '../../hooks/useAuth'
 import Logo from '../../components/Logo'
 
 type FieldError = { identifier?: string; password?: string }
-
 function InlineError({ msg }: { msg?: string }) {
   if (!msg) return null
   return (
@@ -18,9 +17,13 @@ function InlineError({ msg }: { msg?: string }) {
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ identifier: '', password: '' })
+  const [form, setForm] = useState({
+    identifier: localStorage.getItem('dm_remember_email') || '',
+    password: '',
+  })
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [remember, setRemember] = useState(!!localStorage.getItem('dm_remember_email'))
   const [fieldErrors, setFieldErrors] = useState<FieldError>({})
   const [globalError, setGlobalError] = useState('')
   const [success, setSuccess] = useState('')
@@ -44,6 +47,12 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const user = await login(form.identifier, form.password)
+      // Remember me — persist identifier in localStorage so it pre-fills next time
+      if (remember) {
+        localStorage.setItem('dm_remember_email', form.identifier)
+      } else {
+        localStorage.removeItem('dm_remember_email')
+      }
       setSuccess(`Welcome back, ${user.firstName}! Redirecting…`)
       setTimeout(() => navigate('/dashboard'), 800)
     } catch (err: unknown) {
@@ -111,7 +120,6 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-sm font-semibold text-gray-700">Password</label>
-                <a href="#" className="text-xs text-primary-600 hover:underline">Forgot Password?</a>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -130,10 +138,20 @@ export default function LoginPage() {
               <InlineError msg={fieldErrors.password} />
             </div>
 
-            {/* Remember me */}
-            <div className="flex items-center gap-2">
-              <input type="checkbox" id="remember" className="rounded border-gray-300 text-primary-600" />
-              <label htmlFor="remember" className="text-sm text-gray-600">Remember me</label>
+            {/* Remember me + Forgot password */}
+            <div className="flex items-center justify-between">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={e => setRemember(e.target.checked)}
+                  className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                <span className="text-sm text-gray-600">Remember me</span>
+              </label>
+              <Link to="/auth/forgot-password" className="text-xs text-primary-600 hover:underline font-medium">
+                Forgot Password?
+              </Link>
             </div>
 
             <button type="submit" disabled={loading}

@@ -1,12 +1,14 @@
 'use client'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, CalendarCheck, User, Bell, HelpCircle,
   Settings, LogOut, Briefcase, Shield, Heart, Headphones,
 } from 'lucide-react'
 import Logo from './Logo'
 import { useAuthStore } from '../store/authStore'
+import { notifApi } from '../lib/api'
 
 type NavLink = { to: string; icon: React.ComponentType<{ className?: string }>; label: string; badge?: number }
 
@@ -15,7 +17,7 @@ const customerLinks: NavLink[] = [
   { to: '/dashboard/bookings',      icon: CalendarCheck,   label: 'My Bookings'    },
   { to: '/dashboard/profile',       icon: User,            label: 'My Profile'     },
   { to: '/dashboard/favorites',     icon: Heart,           label: 'Favorites'      },
-  { to: '/dashboard/notifications', icon: Bell,            label: 'Notifications', badge: 2 },
+  { to: '/dashboard/notifications', icon: Bell,            label: 'Notifications'  },
   { to: '/dashboard/support',       icon: HelpCircle,      label: 'Support'        },
   { to: '/dashboard/settings',      icon: Settings,        label: 'Settings'       },
 ]
@@ -38,6 +40,15 @@ export default function DashboardSidebar() {
   const trustScore = (user as { trustScore?: number })?.trustScore ?? 0
 
   useEffect(() => { refreshProfile() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Real unread notification count
+  const { data: unreadData } = useQuery<{ count: number }>({
+    queryKey: ['notif-unread-count'],
+    queryFn: () => notifApi.get('/notifications/my/unread-count').then(r => r.data),
+    refetchInterval: 30000,
+    enabled: !!user,
+  })
+  const unreadCount = unreadData?.count ?? 0
 
   return (
     <aside className="w-60 h-screen bg-primary-700 flex flex-col flex-shrink-0 sticky top-0">
@@ -94,12 +105,15 @@ export default function DashboardSidebar() {
             >
               <Icon className="w-4 h-4 flex-shrink-0" />
               <span className="flex-1">{link.label}</span>
-              {link.badge && (
+              {link.to === '/dashboard/notifications' && unreadCount > 0 ? (
+                <span className="bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              ) : link.badge ? (
                 <span className="bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                   {link.badge}
                 </span>
-              )}
-            </Link>
+              ) : null}            </Link>
           )
         })}
 

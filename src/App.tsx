@@ -3,6 +3,8 @@ import HomePage from './pages/HomePage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import VerifyOtpPage from './pages/auth/VerifyOtpPage'
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import CustomerDashboardPage from './pages/dashboard/DashboardPage'
 import TechnicianDashboardPage from './pages/dashboard/TechnicianDashboardPage'
 import BookingsPage from './pages/dashboard/BookingsPage'
@@ -52,6 +54,8 @@ export default function App() {
       <Route path="/auth/login" element={<LoginPage />} />
       <Route path="/auth/register" element={<RegisterPage />} />
       <Route path="/auth/verify-otp" element={<VerifyOtpPage />} />
+      <Route path="/auth/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/auth/reset-password" element={<ResetPasswordPage />} />
 
       {/* Dashboard — role-aware */}
       <Route path="/dashboard" element={<ProtectedRoute><DashboardRoute /></ProtectedRoute>} />
