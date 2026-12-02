@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useT } from '../hooks/useTranslation'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { Star, MessageSquare } from 'lucide-react'
@@ -13,6 +14,8 @@ interface Review {
 }
 
 export default function ReviewsPage() {
+  const { t } = useT()
+
   const { data: reviews = [], isLoading } = useQuery<Review[]>({
     queryKey: ['public-reviews'],
     queryFn: () => reviewApi.get('/reviews').then(r => r.data),
@@ -26,19 +29,21 @@ export default function ReviewsPage() {
     <div className="min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1">
+        {/* Hero */}
         <section className="relative min-h-[260px] flex items-center overflow-hidden">
           <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover object-right" />
           <div className="absolute inset-0 bg-gradient-to-r from-primary-900/95 via-primary-800/80 to-primary-700/20" />
           <div className="relative z-10 max-w-7xl mx-auto px-4 py-16 w-full">
             <div className="max-w-xl text-white">
-              <h1 className="text-4xl font-extrabold mb-2">Customer Reviews</h1>
-              <p className="text-white/80">See what our customers in Debre Markos say about DM HomeFix.</p>
+              <h1 className="text-4xl font-extrabold mb-2">{t('reviews.heroTitle')}</h1>
+              <p className="text-white/80">{t('reviews.heroSubtitle')}</p>
             </div>
           </div>
         </section>
 
         <section className="py-14 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4">
+
             {/* Rating summary */}
             {reviews.length > 0 && (
               <div className="card mb-10 flex flex-col md:flex-row items-center gap-8">
@@ -49,7 +54,7 @@ export default function ReviewsPage() {
                       <Star key={i} className={`w-6 h-6 ${i <= Math.round(Number(avg)) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'}`} />
                     ))}
                   </div>
-                  <p className="text-gray-500 text-sm">{reviews.length} verified reviews</p>
+                  <p className="text-gray-500 text-sm">{reviews.length} {t('reviews.verifiedReviews')}</p>
                 </div>
                 <div className="flex-1 w-full space-y-2">
                   {[5,4,3,2,1].map(star => {
@@ -70,6 +75,7 @@ export default function ReviewsPage() {
               </div>
             )}
 
+            {/* Review cards */}
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -79,8 +85,8 @@ export default function ReviewsPage() {
             ) : reviews.length === 0 ? (
               <div className="text-center py-24 text-gray-400">
                 <MessageSquare className="w-16 h-16 mx-auto mb-4 opacity-20" />
-                <h3 className="text-lg font-semibold text-gray-700 mb-2">No reviews yet</h3>
-                <p className="text-sm">Be the first to review a service.</p>
+                <h3 className="text-lg font-semibold text-gray-700 mb-2">{t('reviews.noReviews')}</h3>
+                <p className="text-sm">{t('reviews.noReviewsDesc')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -92,9 +98,9 @@ export default function ReviewsPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-gray-900 text-sm truncate">
-                          {r.customerName ?? 'Customer'}
+                          {r.customerName ?? t('reviews.customer')}
                         </p>
-                        <p className="text-xs text-gray-500">Customer</p>
+                        <p className="text-xs text-gray-500">{t('reviews.customer')}</p>
                       </div>
                       {r.serviceType && (
                         <span className="text-xs bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full font-medium flex-shrink-0">
@@ -107,7 +113,9 @@ export default function ReviewsPage() {
                         <Star key={i} className={`w-4 h-4 ${i <= r.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'}`} />
                       ))}
                     </div>
-                    <p className="text-sm text-gray-600 leading-relaxed">&ldquo;{r.comment ?? 'Great service!'}&rdquo;</p>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      &ldquo;{r.comment ?? t('reviews.greatService')}&rdquo;
+                    </p>
                     <p className="text-xs text-gray-400 mt-3">{formatDate(r.createdAt)}</p>
                   </div>
                 ))}

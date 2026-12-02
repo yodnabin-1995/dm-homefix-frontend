@@ -1,3 +1,4 @@
+import { useT } from '../hooks/useTranslation'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Search, MapPin, Shield, Zap, Wallet, Star, Headphones, ChevronDown, ChevronRight, Droplets, Zap as ZapIcon, Paintbrush, Hammer, Wind, Sparkles, Tv, Layers } from 'lucide-react'

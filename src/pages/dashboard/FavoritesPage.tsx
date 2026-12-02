@@ -1,6 +1,8 @@
+import { useT } from '../../hooks/useTranslation'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import DashboardSidebar from '../../components/DashboardSidebar'
+import DashboardTopbar from '../../components/DashboardTopbar'
 import { Link } from 'react-router-dom'
 import { Heart, MapPin, Star, CheckCircle } from 'lucide-react'
 import { accountApi } from '../../lib/api'
@@ -22,6 +24,7 @@ function storeFavs(ids: string[]) {
 }
 
 export default function FavoritesPage() {
+  const { t } = useT()
   const [favIds, setFavIds] = useState<string[]>(getStoredFavs)
 
   const { data: techs = [], isLoading } = useQuery<Technician[]>({
@@ -29,37 +32,35 @@ export default function FavoritesPage() {
     queryFn: () => accountApi.get('/admin/users?role=TECHNICIAN').then(r => r.data),
   })
 
-  const favorites = techs.filter(t => favIds.includes(t.id))
+  const favorites = techs.filter(tech => favIds.includes(tech.id))
 
   function removeFavorite(id: string) {
     const updated = favIds.filter(f => f !== id)
     setFavIds(updated)
     storeFavs(updated)
-    toast.success('Removed from favorites')
+    toast.success(t('favorites.removeHint'))
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="dashboard-layout">
       <DashboardSidebar />
-      <main className="flex-1 overflow-y-auto p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Heart className="w-6 h-6 text-red-500 fill-red-500" /> Favorites
-          </h1>
-          <p className="text-gray-500 text-sm mt-0.5">Your saved technicians for quick booking</p>
-        </div>
+      <main className="dashboard-main">
+        <DashboardTopbar title={t('favorites.title')} subtitle={t('favorites.subtitle')} />
+        <div className="dashboard-content">
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="card h-48 animate-pulse bg-gray-100" />)}
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="card h-48 animate-pulse bg-gray-100" />
+            ))}
           </div>
         ) : favorites.length === 0 ? (
           <div className="text-center py-24">
             <Heart className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">No favorites yet</h3>
-            <p className="text-gray-500 text-sm mb-6">Go to the Technicians page and save the ones you like.</p>
+            <h3 className="text-lg font-semibold text-gray-700 mb-2">{t('favorites.noFavs')}</h3>
+            <p className="text-gray-500 text-sm mb-6">{t('favorites.noFavsDesc')}</p>
             <Link to="/technicians" className="bg-primary-600 text-white font-semibold px-6 py-3 rounded-full text-sm">
-              Find Technicians
+              {t('favorites.findTechs')}
             </Link>
           </div>
         ) : (
@@ -81,32 +82,39 @@ export default function FavoritesPage() {
                       <h3 className="font-bold text-gray-900 truncate">{tech.firstName} {tech.lastName}</h3>
                       <CheckCircle className="w-4 h-4 text-primary-600 flex-shrink-0" />
                     </div>
-                    <p className="text-sm text-gray-500 truncate">{tech.specialization ?? 'General Technician'}</p>
+                    <p className="text-sm text-gray-500 truncate">{tech.specialization ?? t('favorites.generalTech')}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? '�'}</span>
-                      {tech.totalJobs != null && <span className="text-xs text-gray-400">({tech.totalJobs} jobs)</span>}
+                      <span className="text-sm font-bold text-gray-800">{tech.rating ?? '-'}</span>
+                      {tech.totalJobs != null && (
+                        <span className="text-xs text-gray-400">({tech.totalJobs} {t('favorites.jobs')})</span>
+                      )}
                     </div>
                   </div>
-                  <button onClick={() => removeFavorite(tech.id)}
+                  <button
+                    onClick={() => removeFavorite(tech.id)}
                     className="p-1.5 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0 group">
                     <Heart className="w-5 h-5 text-red-400 fill-red-400 group-hover:text-red-600" />
                   </button>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-gray-500 mb-4 pb-4 border-b border-gray-100">
-                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{tech.serviceLocation ?? 'Debre Markos'}</span>
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-3 h-3" />{tech.serviceLocation ?? 'Debre Markos'}
+                  </span>
                   {tech.rate && <span className="font-semibold text-primary-600">ETB {tech.rate}/hr</span>}
                 </div>
 
                 <div className="flex gap-2">
-                  <Link to={`/technicians/${tech.id}`}
+                  <Link
+                    to={`/technicians/${tech.id}`}
                     className="flex-1 text-center text-sm font-semibold text-primary-600 border border-primary-200 py-2 rounded-xl hover:bg-primary-50 transition-colors">
-                    View Profile
+                    {t('favorites.viewProfile')}
                   </Link>
-                  <Link to={`/book?technicianId=${tech.id}`}
+                  <Link
+                    to={`/book?technicianId=${tech.id}`}
                     className="flex-1 text-center text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white py-2 rounded-xl transition-colors">
-                    Book Now
+                    {t('favorites.bookNow')}
                   </Link>
                 </div>
               </div>
@@ -116,12 +124,14 @@ export default function FavoritesPage() {
 
         {favorites.length > 0 && (
           <p className="text-xs text-gray-400 mt-6 text-center">
-            Click the heart icon to remove from favorites.{' '}
-            <Link to="/technicians" className="text-primary-600 hover:underline">Browse more technicians</Link>
+            {t('favorites.removeHint')}{' '}
+            <Link to="/technicians" className="text-primary-600 hover:underline">
+              {t('favorites.browseMore')}
+            </Link>
           </p>
         )}
+        </div>
       </main>
     </div>
   )
 }
-

@@ -4,6 +4,8 @@ import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle, Lock } from 'lucide-rea
 import { accountApi } from '../../lib/api'
 import BrandLogo from '../../components/BrandLogo'
 import toast from 'react-hot-toast'
+import { useT } from '../../hooks/useTranslation'
+import AuthLangSwitch from '../../components/AuthLangSwitch'
 
 function PasswordStrength({ password }: { password: string }) {
   if (!password) return null
@@ -34,6 +36,7 @@ function PasswordStrength({ password }: { password: string }) {
 export default function ResetPasswordPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const { t } = useT()
   const accountId = searchParams.get('accountId') || ''
   const email     = searchParams.get('email')     || ''
   const prefillOtp = searchParams.get('otp')      || ''
@@ -86,7 +89,10 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex">
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-8"><BrandLogo variant="full" /></div>
+          <div className="flex items-center justify-between mb-8">
+            <BrandLogo variant="full" />
+            <AuthLangSwitch />
+          </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Reset Your Password</h1>
           <p className="text-gray-500 text-sm mb-6">
             Enter the code sent to <strong>{email}</strong> and your new password.

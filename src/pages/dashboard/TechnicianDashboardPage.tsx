@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { jobApi } from '../../lib/api'
+import { jobApi, reviewApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
+import DashboardTopbar from '../../components/DashboardTopbar'
 import StatusBadge from '../../components/StatusBadge'
+import { useT } from '../../hooks/useTranslation'
 import {
   Briefcase, CheckCircle, Star, Wallet,
   Shield, ChevronRight, TrendingUp, Clock, AlertCircle,
@@ -20,6 +22,7 @@ interface Job {
 
 export default function TechnicianDashboardPage() {
   const { user } = useAuthStore()
+  const { t } = useT()
   const u = user as { firstName?: string; lastName?: string; avatarUrl?: string; trustScore?: number; avgRating?: number; totalJobs?: number }
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
@@ -41,37 +44,31 @@ export default function TechnicianDashboardPage() {
   const chartData = Object.entries(jobsByMonth).map(([month, jobs]) => ({ month, jobs }))
 
   const stats = [
-    { label: 'Total Jobs',   value: jobs.length,         icon: Briefcase,    iconBg: 'bg-primary-50', iconColor: 'text-primary-600' },
-    { label: 'Completed',    value: completedJobs.length, icon: CheckCircle,  iconBg: 'bg-green-50',   iconColor: 'text-green-600'   },
-    { label: 'Avg. Rating',  value: avgRating > 0 ? avgRating.toFixed(1) : '—', icon: Star, iconBg: 'bg-yellow-50', iconColor: 'text-yellow-500' },
-    { label: 'Earnings',     value: totalEarnings > 0 ? `ETB ${totalEarnings.toLocaleString()}` : '—', icon: Wallet, iconBg: 'bg-purple-50', iconColor: 'text-purple-600' },
+    { label: t('jobs.totalJobs'),  value: jobs.length,         icon: Briefcase,    iconBg: 'bg-primary-50', iconColor: 'text-primary-600' },
+    { label: t('jobs.completed'),  value: completedJobs.length, icon: CheckCircle,  iconBg: 'bg-green-50',   iconColor: 'text-green-600'   },
+    { label: t('dashboard.avgRating'), value: avgRating > 0 ? avgRating.toFixed(1) : '—', icon: Star, iconBg: 'bg-yellow-50', iconColor: 'text-yellow-500' },
+    { label: t('dashboard.earnings'), value: totalEarnings > 0 ? `ETB ${totalEarnings.toLocaleString()}` : '—', icon: Wallet, iconBg: 'bg-purple-50', iconColor: 'text-purple-600' },
   ]
 
   return (
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
+        <DashboardTopbar title={t('dashboard.welcome')} subtitle="Debre Markos" />
         <div className="dashboard-content">
 
-          {/* Welcome hero */}
-          <div className="relative rounded-2xl overflow-hidden h-40 shadow-md">
+          {/* Hero banner — greeting is in topbar */}
+          <div className="relative rounded-2xl overflow-hidden h-36 shadow-md">
             <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover object-right" />
             <div className="absolute inset-0 bg-gradient-to-r from-primary-900/90 via-primary-800/70 to-transparent" />
-            <div className="absolute inset-0 flex items-center px-8 gap-5">
-              <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/20 flex-shrink-0">
-                {u?.avatarUrl
-                  ? <img src={u.avatarUrl} className="w-14 h-14 rounded-2xl object-cover" alt="" />
-                  : <span className="text-white text-xl font-bold">{user?.firstName?.[0]}{user?.lastName?.[0]}</span>
-                }
-              </div>
-              <div className="text-white flex-1">
-                <p className="text-sm text-white/70 font-medium">Hello,</p>
-                <h1 className="text-2xl font-bold">{user?.firstName}!</h1>
-                <p className="text-white/60 text-sm mt-0.5">Here's your work overview for today</p>
+            <div className="absolute inset-0 flex items-center px-8 justify-between">
+              <div className="text-white">
+                <p className="text-lg font-bold">{t('common.fixItRight')}</p>
+                <p className="text-white/70 text-sm mt-0.5">Debre Markos, Ethiopia</p>
               </div>
               {/* Trust score */}
               {(u?.trustScore ?? 0) > 0 && (
-                <div className="text-center bg-white/15 rounded-2xl px-4 py-2 backdrop-blur-sm border border-white/20">
+                <div className="text-center bg-white/15 rounded-2xl px-4 py-2 backdrop-blur-sm border border-white/20 flex-shrink-0">
                   <p className="text-2xl font-bold text-white">{u?.trustScore}</p>
                   <p className="text-white/70 text-xs">Trust Score</p>
                 </div>

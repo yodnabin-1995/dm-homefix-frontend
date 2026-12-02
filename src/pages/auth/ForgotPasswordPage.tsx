@@ -3,8 +3,11 @@ import { Link } from 'react-router-dom'
 import { Mail, Loader2, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react'
 import { accountApi } from '../../lib/api'
 import BrandLogo from '../../components/BrandLogo'
+import AuthLangSwitch from '../../components/AuthLangSwitch'
+import { useT } from '../../hooks/useTranslation'
 
 export default function ForgotPasswordPage() {
+  const { t } = useT()
   const [email, setEmail]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState('')
@@ -32,7 +35,10 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex">
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-8"><BrandLogo variant="full" /></div>
+          <div className="flex items-center justify-between mb-8">
+            <BrandLogo variant="full" />
+            <AuthLangSwitch />
+          </div>
 
           {!sent ? (
             <>

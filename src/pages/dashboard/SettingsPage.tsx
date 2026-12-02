@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useState } from 'react'
 import DashboardSidebar from '../../components/DashboardSidebar'
+import DashboardTopbar from '../../components/DashboardTopbar'
 import { useAuthStore } from '../../store/authStore'
 import { accountApi } from '../../lib/api'
 import { Bell, Globe, Shield, Loader2, Check } from 'lucide-react'
@@ -69,12 +69,8 @@ export default function SettingsPage() {
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
+        <DashboardTopbar title={t('settings.title')} subtitle={t('settings.subtitle')} />
         <div className="max-w-2xl mx-auto p-6 space-y-6">
-
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-            <p className="text-gray-500 text-sm mt-0.5">Manage your account preferences</p>
-          </div>
 
           {/* Language */}
           <div className="card">

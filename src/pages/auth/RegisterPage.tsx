@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, AlertCircle, Mail, Lock, User, CheckCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import BrandLogo from '../../components/BrandLogo'
+import { useT } from '../../hooks/useTranslation'
+import AuthLangSwitch from '../../components/AuthLangSwitch'
 
 type FieldErrors = {
   firstName?: string; lastName?: string;
@@ -53,6 +55,7 @@ function PasswordStrength({ password }: { password: string }) {
 export default function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const { t } = useT()
   const [form, setForm] = useState({
     firstName: '', lastName: '', email: '', password: '',
     role: 'CUSTOMER' as 'CUSTOMER' | 'TECHNICIAN',
@@ -119,9 +122,12 @@ export default function RegisterPage() {
       {/* Left — form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-6"><BrandLogo variant="full" /></div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Join DM HomeFix</h1>
-          <p className="text-gray-500 text-sm mb-6">Create your free account in just a few steps</p>
+          <div className="flex items-center justify-between mb-6">
+            <BrandLogo variant="full" />
+            <AuthLangSwitch />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('auth.joinUs')}</h1>
+          <p className="text-gray-500 text-sm mb-6">{t('auth.getStarted')}</p>
 
           {/* Global error */}
           {errors.global && (
@@ -141,7 +147,7 @@ export default function RegisterPage() {
                     ? 'border-primary-600 bg-primary-50 text-primary-700'
                     : 'border-gray-200 text-gray-600 hover:border-gray-300'
                 }`}>
-                {role === 'CUSTOMER' ? '👤 Customer' : '🔧 Technician'}
+                {role === 'CUSTOMER' ? `👤 ${t('auth.customer')}` : `🔧 ${t('auth.technician')}`}
               </button>
             ))}
           </div>
@@ -151,7 +157,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  First Name *
+                  {t('auth.firstName')} *
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -166,7 +172,7 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                  Last Name *
+                  {t('auth.lastName')} *
                 </label>
                 <input
                   className={`input ${errors.lastName ? 'border-red-400 focus:ring-red-400' : ''}`}
@@ -181,7 +187,7 @@ export default function RegisterPage() {
             {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                Email Address *
+                {t('auth.email')} *
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -204,7 +210,7 @@ export default function RegisterPage() {
             {/* Password */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                Password *
+                {t('auth.password')} *
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -227,13 +233,13 @@ export default function RegisterPage() {
             <button type="submit" disabled={loading}
               className="bg-primary-600 hover:bg-primary-700 text-white font-semibold w-full flex items-center justify-center gap-2 py-3 rounded-xl text-base transition-colors disabled:opacity-60 disabled:cursor-not-allowed mt-2">
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {loading ? 'Creating account…' : 'Create Account →'}
+              {loading ? t('auth.creatingAccount') : `${t('auth.createAccount')}`}
             </button>
           </form>
 
           <p className="text-center text-sm text-gray-500 mt-5">
-            Already have an account?{' '}
-            <Link to="/auth/login" className="text-primary-600 font-semibold hover:underline">Sign In</Link>
+            {t('auth.alreadyAccount')}{' '}
+            <Link to="/auth/login" className="text-primary-600 font-semibold hover:underline">{t('auth.signIn')}</Link>
           </p>
         </div>
       </div>
@@ -243,20 +249,20 @@ export default function RegisterPage() {
         <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary-900/65" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-12">
-          <h2 className="text-3xl font-bold mb-3">Fix It Right. Live Better.</h2>
+          <h2 className="text-3xl font-bold mb-3">{t('common.fixItRight')}</h2>
           <p className="text-white/75 text-base max-w-sm">
             {form.role === 'TECHNICIAN'
-              ? 'Join our network of verified technicians and grow your business in Debre Markos.'
-              : 'Get fast, reliable home repair services from verified technicians in Debre Markos.'}
+              ? t('common.techHeroSub')
+              : t('common.heroSubtitle')}
           </p>
           {form.role === 'TECHNICIAN' && (
             <div className="mt-6 bg-white/10 rounded-2xl p-4 text-left max-w-xs w-full">
-              <p className="text-sm font-bold mb-2">As a technician you can:</p>
+              <p className="text-sm font-bold mb-2">{t('common.techBenefits')}</p>
               <ul className="space-y-1 text-xs text-white/80">
-                <li>✓ Receive verified customer bookings</li>
-                <li>✓ Build your professional profile</li>
-                <li>✓ Earn a Trust Score badge</li>
-                <li>✓ Grow your reputation in Debre Markos</li>
+                <li>✓ {t('common.techBenefit1')}</li>
+                <li>✓ {t('common.techBenefit2')}</li>
+                <li>✓ {t('common.techBenefit3')}</li>
+                <li>✓ {t('common.techBenefit4')}</li>
               </ul>
             </div>
           )}

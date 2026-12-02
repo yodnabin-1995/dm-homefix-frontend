@@ -4,21 +4,23 @@ import { Loader2, Mail, RefreshCw } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
 import BrandLogo from '../../components/BrandLogo'
+import AuthLangSwitch from '../../components/AuthLangSwitch'
+import { useT } from '../../hooks/useTranslation'
 
 export default function VerifyOtpPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { verifyOtp } = useAuth()
+  const { t } = useT()
 
   const accountId = searchParams.get('accountId') || ''
   const email     = searchParams.get('email')     || ''
-  const devOtp    = searchParams.get('otp')       || ''  // present when email delivery failed
+  const devOtp    = searchParams.get('otp')       || ''
 
   const [otp,       setOtp]       = useState('')
   const [loading,   setLoading]   = useState(false)
   const [resending, setResending] = useState(false)
 
-  // Guard: if no accountId in URL, redirect to register
   if (!accountId) {
     navigate('/auth/register', { replace: true })
     return null
@@ -30,8 +32,6 @@ export default function VerifyOtpPage() {
     try {
       await verifyOtp(accountId, otp)
       toast.success('Contact verified! Please login.')
-      // replace: true means the verify page is removed from history
-      // so pressing Back from login won't return here
       navigate('/auth/login', { replace: true })
     } catch {
       toast.error('Invalid or expired code. Please check your email and try again.')
@@ -52,13 +52,16 @@ export default function VerifyOtpPage() {
       {/* Left — form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-6"><BrandLogo variant="full" /></div>
+          <div className="flex items-center justify-between mb-6">
+            <BrandLogo variant="full" />
+            <AuthLangSwitch />
+          </div>
 
           <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mb-5">
             <Mail className="w-8 h-8 text-primary-600" />
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Verify Your Contact</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('auth.verifyContact')}</h1>
           <p className="text-gray-500 text-sm mb-1">
             We sent a 6-digit verification code to:
           </p>
@@ -69,7 +72,6 @@ export default function VerifyOtpPage() {
             <span className="text-xs text-blue-500 mt-1 block">If you don&apos;t see it, check your Spam / Junk folder.</span>
           </div>
 
-          {/* Show OTP directly when email delivery failed */}
           {devOtp && (
             <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-4 mb-6">
               <p className="text-xs font-semibold text-orange-700 mb-2 uppercase tracking-wide">
@@ -78,15 +80,12 @@ export default function VerifyOtpPage() {
               <div className="text-3xl font-black tracking-[0.4em] text-orange-800 font-mono text-center py-2 bg-white rounded-lg border border-orange-200">
                 {devOtp}
               </div>
-              <p className="text-xs text-orange-500 mt-2 text-center">
-                Copy the code above into the field below
-              </p>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Verification Code</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('auth.verificationCode')}</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -100,23 +99,19 @@ export default function VerifyOtpPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading || otp.length < 6}
+            <button type="submit" disabled={loading || otp.length < 6}
               className="bg-primary-600 hover:bg-primary-700 text-white font-semibold w-full flex items-center justify-center gap-2 py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {loading ? 'Verifying...' : 'Verify Contact →'}
+              {loading ? t('auth.verifying') : `${t('auth.verify')}`}
             </button>
           </form>
 
           <div className="mt-5 flex items-center justify-between text-sm">
             <span className="text-gray-500">Didn&apos;t receive the email?</span>
-            <button
-              onClick={handleResend}
-              disabled={resending}
+            <button onClick={handleResend} disabled={resending}
               className="flex items-center gap-1.5 text-primary-600 hover:text-primary-700 font-semibold transition-colors disabled:opacity-50">
               <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
-              {resending ? 'Sending...' : 'Resend code'}
+              {resending ? 'Sending...' : t('auth.resendCode')}
             </button>
           </div>
 
@@ -134,13 +129,10 @@ export default function VerifyOtpPage() {
         <img src="/images/background.png" alt="DM HomeFix" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary-900/65" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-12">
-          <BrandLogo variant="full" />
-          <h2 className="text-3xl font-bold mb-3">Fix It Right. Live Better.</h2>
-          <p className="text-white/75 text-base max-w-sm">
-            Join thousands of satisfied customers in Debre Markos getting fast, reliable home repair services.
-          </p>
+          <h2 className="text-3xl font-bold mb-3">{t('common.fixItRight')}</h2>
+          <p className="text-white/75 text-base max-w-sm">{t('common.heroSubtitle')}</p>
           <div className="mt-8 grid grid-cols-3 gap-6 w-full max-w-sm">
-            {[['10K+', 'Customers'], ['98%', 'Satisfaction'], ['500+', 'Technicians']].map(([v, l]) => (
+            {[['10K+', t('common.customers')],['98%', t('common.satisfaction')],['500+', t('common.technicians')]].map(([v,l]) => (
               <div key={l} className="text-center">
                 <p className="text-2xl font-bold text-orange-400">{v}</p>
                 <p className="text-xs text-white/70 mt-1">{l}</p>

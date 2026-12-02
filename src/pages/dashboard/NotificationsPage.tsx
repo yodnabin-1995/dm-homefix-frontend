@@ -1,11 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { notifApi } from '../../lib/api'
 import DashboardSidebar from '../../components/DashboardSidebar'
-import {
-  Bell, CalendarCheck, CreditCard, Shield, Star,
-  Briefcase, Settings, CheckCheck, X, Trash2, Info,
-} from 'lucide-react'
+import DashboardTopbar from '../../components/DashboardTopbar'
+import { Bell, CalendarCheck, CreditCard, Shield, Star, Briefcase, Settings, CheckCheck, X, Trash2, Info } from 'lucide-react'
 import { timeAgo } from '../../lib/utils'
+import { useT } from '../../hooks/useTranslation'
 import toast from 'react-hot-toast'
 
 interface Notification {
@@ -28,6 +27,7 @@ const TYPE_CFG: Record<string, {
 
 export default function NotificationsPage() {
   const qc = useQueryClient()
+  const { t } = useT()
 
   const { data: notifications = [], isLoading } = useQuery<Notification[]>({
     queryKey: ['my-notifications'],
@@ -64,21 +64,11 @@ export default function NotificationsPage() {
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
+        <DashboardTopbar title={t('notifications.title')} subtitle={t('notifications.subtitle')} />
         <div className="max-w-2xl mx-auto p-6 space-y-6">
 
-          {/* Page header */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                Notifications
-                {unread > 0 && (
-                  <span className="bg-orange-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
-                    {unread}
-                  </span>
-                )}
-              </h1>
-              <p className="text-gray-500 text-sm mt-0.5">Stay updated with your service activity</p>
-            </div>
+          {/* Actions row */}
+          <div className="flex items-center justify-end gap-2">
             {notifications.length > 0 && (
               <div className="flex items-center gap-2">
                 {unread > 0 && (
@@ -86,15 +76,15 @@ export default function NotificationsPage() {
                     disabled={markAllMutation.isPending}
                     className="btn-secondary text-xs px-3 py-2">
                     <CheckCheck className="w-3.5 h-3.5" />
-                    Mark all read
+                    {t('notifications.markAll')}
                   </button>
                 )}
                 <button
-                  onClick={() => { if (confirm('Clear all notifications?')) deleteAllMutation.mutate() }}
+                  onClick={() => { if (confirm(t('notifications.clearAll') + '?')) deleteAllMutation.mutate() }}
                   disabled={deleteAllMutation.isPending}
                   className="inline-flex items-center gap-1.5 text-xs text-red-500 font-semibold border border-red-200 px-3 py-2 rounded-lg hover:bg-red-50 transition-colors">
                   <Trash2 className="w-3.5 h-3.5" />
-                  Clear all
+                  {t('notifications.clearAll')}
                 </button>
               </div>
             )}
@@ -103,9 +93,9 @@ export default function NotificationsPage() {
           {/* Summary bar */}
           {notifications.length > 0 && (
             <div className="flex items-center gap-6 text-sm">
-              <span className="text-gray-500"><span className="font-semibold text-gray-900">{notifications.length}</span> total</span>
+              <span className="text-gray-500"><span className="font-semibold text-gray-900">{notifications.length}</span> {t('notifications.total')}</span>
               <span className={`font-semibold ${unread > 0 ? 'text-orange-600' : 'text-gray-400'}`}>
-                {unread} unread
+                {unread} {t('notifications.unread')}
               </span>
             </div>
           )}
@@ -132,10 +122,8 @@ export default function NotificationsPage() {
               <div className="w-16 h-16 bg-primary-50 rounded-full flex items-center justify-center mb-4">
                 <Bell className="w-8 h-8 text-primary-300" />
               </div>
-              <h3 className="text-base font-bold text-gray-700 mb-1">You&apos;re all caught up!</h3>
-              <p className="text-sm text-gray-400 max-w-xs text-center">
-                No notifications yet. We&apos;ll notify you when something important happens with your bookings or account.
-              </p>
+              <h3 className="text-base font-bold text-gray-700 mb-1">{t('notifications.empty')}</h3>
+              <p className="text-sm text-gray-400 max-w-xs text-center">{t('notifications.emptyDesc')}</p>
             </div>
           )}
 

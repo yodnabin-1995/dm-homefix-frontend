@@ -3,7 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { tvApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
+import DashboardTopbar from '../../components/DashboardTopbar'
 import TrustScoreBadge from '../../components/TrustScoreBadge'
+import { useT } from '../../hooks/useTranslation'
 import {
   Shield, CheckCircle, Loader2, Upload, FileText,
   Clock, AlertCircle, ChevronRight, Phone, MapPin,
@@ -91,6 +93,7 @@ const STEPS = ['Personal Info', 'Documents', 'Services', 'Review & Submit']
 
 export default function VerificationPage() {
   const { user } = useAuthStore()
+  const { t } = useT()
   const qc = useQueryClient()
   const trustScore = (user as { trustScore?: number })?.trustScore
 
@@ -158,19 +161,15 @@ export default function VerificationPage() {
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
+        <DashboardTopbar title={t('verification.title')} subtitle={t('verification.subtitle')} />
         <div className="max-w-2xl mx-auto p-6 space-y-5">
 
-          {/* Page header */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Shield className="w-6 h-6 text-primary-600" />
-                Verification
-              </h1>
-              <p className="text-gray-500 text-sm mt-0.5">Complete verification to receive bookings from customers</p>
+          {/* Trust score badge */}
+          {trustScore != null && (
+            <div className="flex justify-end">
+              <TrustScoreBadge score={trustScore} size="md" showLabel />
             </div>
-            {trustScore != null && <TrustScoreBadge score={trustScore} size="md" showLabel />}
-          </div>
+          )}
 
           {/* Eligibility banner */}
           {eligibility && (
@@ -188,10 +187,10 @@ export default function VerificationPage() {
               </div>
               <div>
                 <p className={`font-bold text-sm ${eligibility.eligible ? 'text-green-800' : 'text-orange-800'}`}>
-                  {eligibility.eligible ? 'Verified & Eligible for Bookings' : 'Not Yet Eligible for Bookings'}
+                  {eligibility.eligible ? t('verification.eligible') : t('verification.notEligible')}
                 </p>
                 <p className={`text-xs mt-0.5 ${eligibility.eligible ? 'text-green-600' : 'text-orange-600'}`}>
-                  Application status: <strong>{eligibility.status ?? 'No application submitted'}</strong>
+                  {t('verification.appStatus')}: <strong>{eligibility.status ?? t('verification.noApp')}</strong>
                 </p>
               </div>
             </div>

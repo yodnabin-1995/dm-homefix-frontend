@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, AlertCircle, Mail, Lock, CheckCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import BrandLogo from '../../components/BrandLogo'
+import { useT } from '../../hooks/useTranslation'
+import AuthLangSwitch from '../../components/AuthLangSwitch'
 
 type FieldError = { identifier?: string; password?: string }
 function InlineError({ msg }: { msg?: string }) {
@@ -17,6 +19,7 @@ function InlineError({ msg }: { msg?: string }) {
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const { t } = useT()
   const [form, setForm] = useState({
     identifier: localStorage.getItem('dm_remember_email') || '',
     password: '',
@@ -77,9 +80,12 @@ export default function LoginPage() {
       {/* Left — form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-8"><BrandLogo variant="full" /></div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome Back!</h1>
-          <p className="text-gray-500 text-sm mb-8">Sign in to your DM HomeFix account</p>
+          <div className="flex items-center justify-between mb-8">
+            <BrandLogo variant="full" />
+            <AuthLangSwitch />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('auth.welcomeBack')}</h1>
+          <p className="text-gray-500 text-sm mb-8">{t('auth.signIn')} to your DM HomeFix account</p>
 
           {/* Global error banner */}
           {globalError && (
@@ -101,7 +107,7 @@ export default function LoginPage() {
             {/* Email / Phone */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                Email Address or Phone
+                {t('auth.emailOrPhone')}
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -119,7 +125,7 @@ export default function LoginPage() {
             {/* Password */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-sm font-semibold text-gray-700">Password</label>
+                <label className="text-sm font-semibold text-gray-700">{t('auth.password')}</label>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -147,23 +153,23 @@ export default function LoginPage() {
                   onChange={e => setRemember(e.target.checked)}
                   className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
                 />
-                <span className="text-sm text-gray-600">Remember me</span>
+                <span className="text-sm text-gray-600">{t('auth.rememberMe')}</span>
               </label>
               <Link to="/auth/forgot-password" className="text-xs text-primary-600 hover:underline font-medium">
-                Forgot Password?
+                {t('auth.forgotPassword')}
               </Link>
             </div>
 
             <button type="submit" disabled={loading}
               className="bg-primary-600 hover:bg-primary-700 text-white font-semibold w-full flex items-center justify-center gap-2 py-3 rounded-xl text-base transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {loading ? 'Signing in…' : 'Sign In →'}
+              {loading ? t('auth.signingIn') : `${t('auth.signIn')} →`}
             </button>
           </form>
 
           <p className="text-center text-sm text-gray-600 mt-6">
-            Don&apos;t have an account?{' '}
-            <Link to="/auth/register" className="text-primary-600 font-semibold hover:underline">Sign Up</Link>
+            {t('auth.noAccount')}{' '}
+            <Link to="/auth/register" className="text-primary-600 font-semibold hover:underline">{t('nav.signup')}</Link>
           </p>
         </div>
       </div>
@@ -173,12 +179,12 @@ export default function LoginPage() {
         <img src="/images/background.png" alt="DM HomeFix" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary-900/65" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-12">
-          <h2 className="text-3xl font-bold mb-3">Fix It Right. Live Better.</h2>
+          <h2 className="text-3xl font-bold mb-3">{t('common.fixItRight')}</h2>
           <p className="text-white/75 text-base max-w-sm">
-            Join thousands of satisfied customers in Debre Markos getting fast, reliable home repair services.
+            {t('common.heroSubtitle')}
           </p>
           <div className="mt-8 grid grid-cols-3 gap-6 w-full max-w-sm">
-            {[['10K+','Customers'],['98%','Satisfaction'],['500+','Technicians']].map(([v,l]) => (
+            {[['10K+', t('common.customers') || 'Customers'],['98%', t('common.satisfaction') || 'Satisfaction'],['500+', t('common.technicians') || 'Technicians']].map(([v,l]) => (
               <div key={l} className="text-center">
                 <p className="text-2xl font-bold text-orange-400">{v}</p>
                 <p className="text-xs text-white/70 mt-1">{l}</p>

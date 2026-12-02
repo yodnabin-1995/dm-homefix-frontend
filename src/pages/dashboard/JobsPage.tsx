@@ -2,12 +2,11 @@ import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { jobApi } from '../../lib/api'
 import DashboardSidebar from '../../components/DashboardSidebar'
+import DashboardTopbar from '../../components/DashboardTopbar'
 import StatusBadge from '../../components/StatusBadge'
 import { formatDateTime } from '../../lib/utils'
-import {
-  Briefcase, CheckCircle, Clock, MapPin,
-  ChevronRight, Loader2, TrendingUp, AlertCircle,
-} from 'lucide-react'
+import { Briefcase, CheckCircle, Clock, MapPin, ChevronRight, Loader2, TrendingUp, AlertCircle } from 'lucide-react'
+import { useT } from '../../hooks/useTranslation'
 import toast from 'react-hot-toast'
 
 interface Job {
@@ -17,9 +16,9 @@ interface Job {
 }
 
 const STATUS_STEPS: Record<string, { next: string; label: string; color: string }> = {
-  ASSIGNED:            { next: 'TECHNICIAN_EN_ROUTE', label: 'Mark En Route',   color: 'bg-blue-600 hover:bg-blue-700'   },
-  TECHNICIAN_EN_ROUTE: { next: 'IN_PROGRESS',         label: 'Start Job',        color: 'bg-orange-500 hover:bg-orange-600' },
-  IN_PROGRESS:         { next: 'COMPLETED',            label: 'Complete Job',     color: 'bg-green-600 hover:bg-green-700'  },
+  ASSIGNED:            { next: 'TECHNICIAN_EN_ROUTE', label: 'jobs.markEnRoute', color: 'bg-blue-600 hover:bg-blue-700'   },
+  TECHNICIAN_EN_ROUTE: { next: 'IN_PROGRESS',         label: 'jobs.startJob',    color: 'bg-orange-500 hover:bg-orange-600' },
+  IN_PROGRESS:         { next: 'COMPLETED',            label: 'jobs.completeJob', color: 'bg-green-600 hover:bg-green-700'  },
 }
 
 const STATUS_ICON: Record<string, { icon: React.ComponentType<{ className?: string }>; bg: string; color: string }> = {
@@ -32,6 +31,7 @@ const STATUS_ICON: Record<string, { icon: React.ComponentType<{ className?: stri
 
 export default function JobsPage() {
   const qc = useQueryClient()
+  const { t } = useT()
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ['my-jobs'],
@@ -53,20 +53,15 @@ export default function JobsPage() {
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
+        <DashboardTopbar title={t('jobs.title')} subtitle={t('jobs.subtitle')} />
         <div className="dashboard-content">
-
-          {/* Header */}
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">My Jobs</h1>
-            <p className="text-gray-500 text-sm mt-0.5">Track and update your assigned jobs</p>
-          </div>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4">
             {[
-              { label: 'Total Jobs',   value: jobs.length,         iconBg: 'bg-primary-50', iconColor: 'text-primary-600', Icon: Briefcase  },
-              { label: 'Active Now',   value: active.length,       iconBg: 'bg-orange-50',  iconColor: 'text-orange-600',  Icon: TrendingUp },
-              { label: 'Completed',    value: completed.length,    iconBg: 'bg-green-50',   iconColor: 'text-green-600',   Icon: CheckCircle},
+              { label: t('jobs.totalJobs'),  value: jobs.length,         iconBg: 'bg-primary-50', iconColor: 'text-primary-600', Icon: Briefcase  },
+              { label: t('jobs.activeNow'),  value: active.length,       iconBg: 'bg-orange-50',  iconColor: 'text-orange-600',  Icon: TrendingUp },
+              { label: t('jobs.completed'),  value: completed.length,    iconBg: 'bg-green-50',   iconColor: 'text-green-600',   Icon: CheckCircle},
             ].map(({ label, value, iconBg, iconColor, Icon }) => (
               <div key={label} className="card flex items-center gap-4">
                 <div className={`${iconBg} rounded-xl p-3 flex-shrink-0`}>

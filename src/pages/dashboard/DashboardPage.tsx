@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { bookingApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
+import DashboardTopbar from '../../components/DashboardTopbar'
 import StatusBadge from '../../components/StatusBadge'
 import {
   CalendarCheck, CheckCircle, Star, Wallet,
   Wrench, Headphones, ChevronRight, TrendingUp,
 } from 'lucide-react'
 import { formatDateTime } from '../../lib/utils'
+import { useT } from '../../hooks/useTranslation'
 
 interface Booking {
   id: string; serviceCategoryId: string; preferredSchedule: string;
@@ -17,6 +19,7 @@ interface Booking {
 
 export default function DashboardPage() {
   const { user } = useAuthStore()
+  const { t } = useT()
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ['my-bookings'],
@@ -28,39 +31,31 @@ export default function DashboardPage() {
   const totalSpent = completed * 500 // placeholder until payment-service returns real amount
 
   const stats = [
-    { label: 'Total Bookings',     value: bookings.length,            icon: CalendarCheck, iconBg: 'bg-blue-50',   iconColor: 'text-blue-600'   },
-    { label: 'Completed Services', value: completed,                   icon: CheckCircle,   iconBg: 'bg-green-50',  iconColor: 'text-green-600'  },
-    { label: 'Active Bookings',    value: active,                      icon: TrendingUp,    iconBg: 'bg-orange-50', iconColor: 'text-orange-600' },
-    { label: 'Total Spent',        value: `ETB ${totalSpent.toLocaleString()}`, icon: Wallet, iconBg: 'bg-purple-50', iconColor: 'text-purple-600' },
+    { label: t('dashboard.totalBookings'),     value: bookings.length,            icon: CalendarCheck, iconBg: 'bg-blue-50',   iconColor: 'text-blue-600'   },
+    { label: t('dashboard.completedServices'), value: completed,                   icon: CheckCircle,   iconBg: 'bg-green-50',  iconColor: 'text-green-600'  },
+    { label: t('dashboard.activeBookings'),    value: active,                      icon: TrendingUp,    iconBg: 'bg-orange-50', iconColor: 'text-orange-600' },
+    { label: t('dashboard.totalSpent'),        value: `ETB ${totalSpent.toLocaleString()}`, icon: Wallet, iconBg: 'bg-purple-50', iconColor: 'text-purple-600' },
   ]
 
   return (
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
+        <DashboardTopbar title={`${t('dashboard.welcome')}, ${user?.firstName}!`} subtitle="Find trusted home repair services in Debre Markos" />
         <div className="dashboard-content">
 
-          {/* Welcome hero */}
-          <div className="relative rounded-2xl overflow-hidden h-40 shadow-md">
+          {/* Hero banner — CTA only, greeting is in topbar */}
+          <div className="relative rounded-2xl overflow-hidden h-36 shadow-md">
             <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover object-right" />
             <div className="absolute inset-0 bg-gradient-to-r from-primary-900/90 via-primary-800/70 to-transparent" />
-            <div className="absolute inset-0 flex items-center px-8 gap-5">
-              <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/20 flex-shrink-0">
-                {user?.avatarUrl
-                  ? <img src={user.avatarUrl} className="w-14 h-14 rounded-2xl object-cover" alt="" />
-                  : <span className="text-white text-xl font-bold">{user?.firstName?.[0]}{user?.lastName?.[0]}</span>
-                }
-              </div>
+            <div className="absolute inset-0 flex items-center px-8 justify-between">
               <div className="text-white">
-                <p className="text-sm text-white/70 font-medium">Welcome back,</p>
-                <h1 className="text-2xl font-bold">{user?.firstName} {user?.lastName}!</h1>
-                <p className="text-white/60 text-sm mt-0.5">Find trusted home repair services in Debre Markos</p>
+                <p className="text-lg font-bold">{t('common.fixItRight')}</p>
+                <p className="text-white/70 text-sm mt-0.5">Debre Markos, Ethiopia</p>
               </div>
-              <div className="ml-auto">
-                <Link to="/book" className="btn-orange shadow-lg">
-                  + Book a Service
-                </Link>
-              </div>
+              <Link to="/book" className="btn-orange shadow-lg flex-shrink-0">
+                + {t('dashboard.bookService')}
+              </Link>
             </div>
           </div>
 
@@ -85,9 +80,9 @@ export default function DashboardPage() {
             {/* Recent bookings */}
             <div className="lg:col-span-2 card overflow-hidden p-0">
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                <h2 className="font-bold text-gray-900">Recent Bookings</h2>
+                <h2 className="font-bold text-gray-900">{t('dashboard.recentBookings')}</h2>
                 <Link to="/dashboard/bookings" className="text-xs text-primary-600 font-semibold hover:underline flex items-center gap-1">
-                  View All <ChevronRight className="w-3.5 h-3.5" />
+                  {t('dashboard.viewAll')} <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
 
@@ -98,7 +93,7 @@ export default function DashboardPage() {
               ) : bookings.length === 0 ? (
                 <div className="empty-state py-10">
                   <CalendarCheck className="w-10 h-10 text-gray-200 mb-2" />
-                  <p className="text-sm font-semibold text-gray-500 mb-1">No bookings yet</p>
+                  <p className="text-sm font-semibold text-gray-500 mb-1">{t('dashboard.noBookings')}</p>
                   <p className="text-xs text-gray-400 mb-3">Book your first home repair service today</p>
                   <Link to="/book" className="btn-primary text-xs px-4 py-2">Book a Service</Link>
                 </div>
@@ -138,13 +133,13 @@ export default function DashboardPage() {
 
             {/* Quick Actions */}
             <div className="card">
-              <h2 className="font-bold text-gray-900 mb-4">Quick Actions</h2>
+              <h2 className="font-bold text-gray-900 mb-4">{t('dashboard.quickActions')}</h2>
               <div className="space-y-3">
                 {[
-                  { label: 'Book a Service',   to: '/book',              icon: CalendarCheck, desc: 'Find & book technicians',  bg: 'bg-primary-50', color: 'text-primary-700' },
-                  { label: 'Find Technician',  to: '/technicians',       icon: Wrench,        desc: 'Browse verified experts',  bg: 'bg-orange-50',  color: 'text-orange-700' },
-                  { label: 'My Reviews',       to: '/reviews',           icon: Star,          desc: 'Rate your services',       bg: 'bg-yellow-50',  color: 'text-yellow-700' },
-                  { label: 'Get Support',      to: '/dashboard/support', icon: Headphones,    desc: '24/7 customer support',    bg: 'bg-green-50',   color: 'text-green-700'  },
+                  { label: t('dashboard.bookService'),   to: '/book',              icon: CalendarCheck, desc: 'Find & book technicians',  bg: 'bg-primary-50', color: 'text-primary-700' },
+                  { label: t('dashboard.findTechnician'),to: '/technicians',       icon: Wrench,        desc: 'Browse verified experts',  bg: 'bg-orange-50',  color: 'text-orange-700' },
+                  { label: t('dashboard.viewReviews'),   to: '/reviews',           icon: Star,          desc: 'Rate your services',       bg: 'bg-yellow-50',  color: 'text-yellow-700' },
+                  { label: t('dashboard.getSupport'),    to: '/dashboard/support', icon: Headphones,    desc: '24/7 customer support',    bg: 'bg-green-50',   color: 'text-green-700'  },
                 ].map(({ label, to, icon: Icon, desc, bg, color }) => (
                   <Link key={label} to={to}
                     className={`flex items-center gap-3 p-3 ${bg} rounded-xl hover:opacity-90 transition-opacity`}>
