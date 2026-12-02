@@ -30,11 +30,6 @@ type UserExt = {
 const SPECIALIZATIONS = ['Plumbing','Electrical','Painting','Carpentry','Cleaning','AC Repair','Appliance Repair','Masonry','Welding','Other']
 const AVAILABILITIES  = [{ value: 'AVAILABLE', label: 'Available Now' }, { value: 'APPOINTMENT', label: 'By Appointment' }, { value: 'UNAVAILABLE', label: 'Not Available' }]
 
-// ── Skeleton ────────────────────────────────────────────────────────────────
-function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`skeleton ${className}`} />
-}
-
 // ── Verified badge matching reference image ──────────────────────────────────
 function VerifiedBadge({ type }: { type: 'technician' | 'customer' }) {
   return (

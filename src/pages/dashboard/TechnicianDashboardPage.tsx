@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { jobApi, reviewApi } from '../../lib/api'
+import { jobApi } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import StatusBadge from '../../components/StatusBadge'
@@ -25,11 +25,6 @@ export default function TechnicianDashboardPage() {
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ['tech-jobs'],
     queryFn: () => jobApi.get('/jobs/my').then(r => r.data),
-  })
-
-  const { data: reviews = [] } = useQuery<{ id: string; rating: number; createdAt: string }[]>({
-    queryKey: ['tech-reviews'],
-    queryFn: () => reviewApi.get('/reviews/my').then(r => r.data).catch(() => []),
   })
 
   const completedJobs = jobs.filter(j => j.status === 'COMPLETED')
