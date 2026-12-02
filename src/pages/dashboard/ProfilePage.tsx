@@ -5,7 +5,7 @@ import { accountApi, bookingApi, reviewApi } from '../../lib/api'
 import {
   Camera, Loader2, Save, CheckCircle, Star, Briefcase,
   MapPin, Phone, Mail, Globe, Eye, Edit3, Settings,
-  TrendingUp, Calendar, Award,
+  TrendingUp, Calendar, Award, HelpCircle, User, CalendarCheck,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
