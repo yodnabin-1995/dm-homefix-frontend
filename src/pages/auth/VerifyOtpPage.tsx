@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Loader2, Mail, RefreshCw } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
-import Logo from '../../components/Logo'
+import BrandLogo from '../../components/BrandLogo'
 
 export default function VerifyOtpPage() {
   const [searchParams] = useSearchParams()
@@ -52,7 +52,7 @@ export default function VerifyOtpPage() {
       {/* Left — form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-6"><Logo size="lg" /></div>
+          <div className="mb-6"><BrandLogo variant="full" /></div>
 
           <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mb-5">
             <Mail className="w-8 h-8 text-primary-600" />
@@ -134,7 +134,7 @@ export default function VerifyOtpPage() {
         <img src="/images/background.png" alt="DM HomeFix" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-primary-900/65" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-12">
-          <Logo size="lg" className="mb-6 justify-center" />
+          <BrandLogo variant="full" />
           <h2 className="text-3xl font-bold mb-3">Fix It Right. Live Better.</h2>
           <p className="text-white/75 text-base max-w-sm">
             Join thousands of satisfied customers in Debre Markos getting fast, reliable home repair services.

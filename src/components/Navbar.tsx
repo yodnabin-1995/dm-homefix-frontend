@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, ChevronDown, Globe, Phone, Menu, X, UserCircle } from 'lucide-react'
-import Logo from './Logo'
+import BrandLogo from './BrandLogo'
 import { useAuthStore } from '../store/authStore'
 
 export default function Navbar() {
@@ -78,7 +78,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 h-[60px] flex items-center justify-between gap-6">
 
           {/* Logo */}
-          <Logo size="md" />
+          <BrandLogo variant="full" />
 
           {/* Nav links */}
           <div className="hidden md:flex items-center gap-1 text-sm font-medium flex-1 justify-center">

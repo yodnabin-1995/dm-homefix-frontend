@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { Phone, Mail, MapPin, Share2, MessageCircle, AtSign } from 'lucide-react'
-import Logo from './Logo'
+import BrandLogo from './BrandLogo'
 
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-gray-300">
       <div className="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
-          <Logo size="md" className="mb-3" />
+          <BrandLogo variant="full" linkTo="/" />
           <p className="text-sm text-gray-400 mt-2">Professional home repair services in Debre Markos, Ethiopia.</p>
           <p className="text-sm font-semibold text-orange-400 mt-2">Fix It Right. Live Better.</p>
           <div className="flex gap-3 mt-4">

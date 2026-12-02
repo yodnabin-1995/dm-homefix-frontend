@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle, Lock } from 'lucide-react'
 import { accountApi } from '../../lib/api'
-import Logo from '../../components/Logo'
+import BrandLogo from '../../components/BrandLogo'
 import toast from 'react-hot-toast'
 
 function PasswordStrength({ password }: { password: string }) {
@@ -86,7 +86,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex">
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-8"><Logo size="lg" /></div>
+          <div className="mb-8"><BrandLogo variant="full" /></div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Reset Your Password</h1>
           <p className="text-gray-500 text-sm mb-6">
             Enter the code sent to <strong>{email}</strong> and your new password.

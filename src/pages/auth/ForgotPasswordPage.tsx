@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, Loader2, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react'
 import { accountApi } from '../../lib/api'
-import Logo from '../../components/Logo'
+import BrandLogo from '../../components/BrandLogo'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail]       = useState('')
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex">
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-8"><Logo size="lg" /></div>
+          <div className="mb-8"><BrandLogo variant="full" /></div>
 
           {!sent ? (
             <>

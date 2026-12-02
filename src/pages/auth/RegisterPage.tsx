@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, AlertCircle, Mail, Lock, User, CheckCircle } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import Logo from '../../components/Logo'
+import BrandLogo from '../../components/BrandLogo'
 
 type FieldErrors = {
   firstName?: string; lastName?: string;
@@ -119,7 +119,7 @@ export default function RegisterPage() {
       {/* Left — form */}
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-6 py-12 bg-white">
         <div className="max-w-md mx-auto w-full">
-          <div className="mb-6"><Logo size="lg" /></div>
+          <div className="mb-6"><BrandLogo variant="full" /></div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Join DM HomeFix</h1>
           <p className="text-gray-500 text-sm mb-6">Create your free account in just a few steps</p>
 
