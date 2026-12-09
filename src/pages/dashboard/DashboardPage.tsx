@@ -23,7 +23,7 @@ export default function DashboardPage() {
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ['my-bookings'],
-    queryFn: () => bookingApi.get('/bookings').then(r => r.data),
+    queryFn: () => bookingApi.get('/bookings').then(r => r.data?.data ?? r.data),
   })
 
   const completed = bookings.filter(b => b.status === 'COMPLETED').length

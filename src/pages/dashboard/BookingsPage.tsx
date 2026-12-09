@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { bookingApi } from '../../lib/api'
+import { bookingService } from '../../lib/api'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
 import StatusBadge from '../../components/StatusBadge'
@@ -26,11 +26,11 @@ export default function BookingsPage() {
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ['my-bookings'],
-    queryFn: () => bookingApi.get('/bookings').then(r => r.data),
+    queryFn: () => bookingService.list().then((r: any) => r.data ?? r),
   })
 
   const cancelMutation = useMutation({
-    mutationFn: (id: string) => bookingApi.patch(`/bookings/${id}/cancel`),
+    mutationFn: (id: string) => bookingService.cancel(id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['my-bookings'] }); toast.success('Booking cancelled') },
     onError: () => toast.error('Cannot cancel at this stage'),
   })
@@ -122,9 +122,11 @@ export default function BookingsPage() {
                         <td className="px-4 py-3"><StatusBadge status={b.status} /></td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <button className="btn-ghost py-1 px-2 text-xs">
+                            <Link 
+                              to={`/dashboard/bookings/${b.id}`}
+                              className="btn-ghost py-1 px-2 text-xs">
                               <Eye className="w-3.5 h-3.5" /> View
-                            </button>
+                            </Link>
                             {['PENDING','CONFIRMED'].includes(b.status) && (
                               <button
                                 onClick={() => { if (confirm('Cancel this booking?')) cancelMutation.mutate(b.id) }}

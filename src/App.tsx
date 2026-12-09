@@ -13,9 +13,19 @@ import NotificationsPage from './pages/dashboard/NotificationsPage'
 import SettingsPage from './pages/dashboard/SettingsPage'
 import VerificationPage from './pages/dashboard/VerificationPage'
 import JobsPage from './pages/dashboard/JobsPage'
+import JobDetailsPage from './pages/dashboard/JobDetailsPage'
+import OpenJobsPage from './pages/dashboard/OpenJobsPage'
+import BookingDetailsPage from './pages/dashboard/BookingDetailsPage'
 import FavoritesPage from './pages/dashboard/FavoritesPage'
 import DashboardReviewsPage from './pages/dashboard/ReviewsPage'
 import SupportPage from './pages/dashboard/SupportPage'
+import AdminVerificationPage from './pages/admin/AdminVerificationPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
+import AdminBookingsPage from './pages/admin/AdminBookingsPage'
+import AdminJobsPage from './pages/admin/AdminJobsPage'
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
+import AdminComplaintsPage from './pages/admin/AdminComplaintsPage'
+import AdminNotificationsPage from './pages/admin/AdminNotificationsPage'
 import ServicesPage from './pages/ServicesPage'
 import TechniciansPage from './pages/TechniciansPage'
 import BookPage from './pages/BookPage'
@@ -68,12 +78,23 @@ export default function App() {
       <Route path="/dashboard/support"       element={<ProtectedRoute><SupportPage /></ProtectedRoute>} />
 
       {/* Customer-only */}
-      <Route path="/dashboard/bookings"  element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
+      <Route path="/dashboard/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
+      <Route path="/dashboard/bookings/:id" element={<ProtectedRoute><BookingDetailsPage /></ProtectedRoute>} />
       <Route path="/dashboard/favorites" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
 
       {/* Technician-only */}
-      <Route path="/dashboard/jobs"         element={<ProtectedRoute><JobsPage /></ProtectedRoute>} />
+      <Route path="/dashboard/jobs" element={<ProtectedRoute><JobsPage /></ProtectedRoute>} />
+      <Route path="/dashboard/jobs/:id" element={<ProtectedRoute><JobDetailsPage /></ProtectedRoute>} />
+      <Route path="/dashboard/open-jobs" element={<ProtectedRoute><OpenJobsPage /></ProtectedRoute>} />
       <Route path="/dashboard/verification" element={<ProtectedRoute><VerificationPage /></ProtectedRoute>} />
+      {/* Admin-only */}
+      <Route path="/admin/verifications"  element={<ProtectedRoute><AdminVerificationPage /></ProtectedRoute>} />
+      <Route path="/admin/users"          element={<ProtectedRoute><AdminUsersPage /></ProtectedRoute>} />
+      <Route path="/admin/bookings"       element={<ProtectedRoute><AdminBookingsPage /></ProtectedRoute>} />
+      <Route path="/admin/jobs"           element={<ProtectedRoute><AdminJobsPage /></ProtectedRoute>} />
+      <Route path="/admin/categories"     element={<ProtectedRoute><AdminCategoriesPage /></ProtectedRoute>} />
+      <Route path="/admin/complaints"     element={<ProtectedRoute><AdminComplaintsPage /></ProtectedRoute>} />
+      <Route path="/admin/notifications"  element={<ProtectedRoute><AdminNotificationsPage /></ProtectedRoute>} />
 
       {/* Catch all */}
       <Route path="*" element={<Navigate to="/" replace />} />

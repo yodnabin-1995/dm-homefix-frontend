@@ -31,19 +31,19 @@ export default function Navbar() {
 
   const navLinks: [string, string][] = isTechnician
     ? [
-        ['/',                   t('nav.home')],
-        ['/dashboard/jobs',     t('jobs.title')],
-        ['/dashboard/bookings', t('bookings.title')],
-        ['/reviews',            t('nav.reviews')],
-        ['/about',              t('nav.about')],
-        ['/contact',            t('nav.contact')],
+        ['/',                    t('nav.home')],
+        ['/dashboard/jobs',      t('jobs.title')],
+        ['/dashboard/open-jobs', 'Open Jobs'],
+        ['/dashboard/reviews',   'My Reviews'],
+        ['/about',               t('nav.about')],
+        ['/contact',             t('nav.contact')],
       ]
     : [
         ['/',            t('nav.home')],
         ['/services',    t('nav.services')],
         ['/technicians', t('nav.findTechnician')],
+        ['/book',        'Book a Service'],
         ['/about',       t('nav.about')],
-        ['/reviews',     t('nav.reviews')],
         ['/contact',     t('nav.contact')],
       ]
 

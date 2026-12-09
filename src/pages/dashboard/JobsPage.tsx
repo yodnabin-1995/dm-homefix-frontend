@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { jobApi } from '../../lib/api'
+import { jobService } from '../../lib/api'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
 import StatusBadge from '../../components/StatusBadge'
@@ -35,12 +35,12 @@ export default function JobsPage() {
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ['my-jobs'],
-    queryFn: () => jobApi.get('/jobs/my').then(r => r.data),
+    queryFn: jobService.list,
   })
 
   const updateStatus = useMutation({
     mutationFn: ({ jobId, status }: { jobId: string; status: string }) =>
-      jobApi.patch(`/jobs/${jobId}/status`, { status }),
+      jobService.updateStatus(jobId, status),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['my-jobs'] }); toast.success('Job status updated') },
     onError:   () => toast.error('Failed to update status'),
   })
@@ -138,7 +138,7 @@ export default function JobsPage() {
                 const iconCfg   = STATUS_ICON[j.status] ?? STATUS_ICON['ASSIGNED']
                 const Icon      = iconCfg.icon
                 return (
-                  <div key={j.id} className="card hover:shadow-md transition-shadow">
+                  <Link key={j.id} to={`/dashboard/jobs/${j.id}`} className="card hover:shadow-md transition-shadow">
                     <div className="flex items-center gap-4">
 
                       {/* Status icon */}
@@ -150,8 +150,7 @@ export default function JobsPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-bold text-gray-900 text-sm">
-                            {j.serviceCategoryId ?? 'Job'}{' '}
-                            <span className="font-mono text-xs text-gray-400">#{j.id.slice(0,8)}</span>
+                            {j.serviceCategoryId ?? 'Job'}
                           </p>
                         </div>
                         <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 flex-wrap">
@@ -185,12 +184,12 @@ export default function JobsPage() {
                             {updateStatus.isPending
                               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                               : <ChevronRight className="w-3.5 h-3.5" />}
-                            {stepCfg.label}
+                            {t(stepCfg.label as Parameters<typeof t>[0])}
                           </button>
                         )}
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 )
               })}
             </div>

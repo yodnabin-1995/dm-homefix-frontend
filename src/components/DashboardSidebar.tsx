@@ -3,11 +3,11 @@ import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, CalendarCheck, User, Bell, HelpCircle,
-  Settings, LogOut, Briefcase, Shield, Heart, Star,
+  Settings, LogOut, Briefcase, Shield, Heart, Star, Search, Home,
 } from 'lucide-react'
 import BrandLogo from './BrandLogo'
 import { useAuthStore } from '../store/authStore'
-import { notifApi } from '../lib/api'
+import { notifApi, jobService, reviewApi } from '../lib/api'
 
 type NavLink = {
   to: string
@@ -18,6 +18,7 @@ type NavLink = {
 const customerLinks: NavLink[] = [
   { to: '/dashboard',               icon: LayoutDashboard, label: 'Dashboard'      },
   { to: '/dashboard/bookings',      icon: CalendarCheck,   label: 'My Bookings'    },
+  { to: '/technicians',             icon: Search,          label: 'Find Technician'},
   { to: '/dashboard/favorites',     icon: Heart,           label: 'Favorites'      },
   { to: '/dashboard/notifications', icon: Bell,            label: 'Notifications'  },
   { to: '/dashboard/profile',       icon: User,            label: 'Profile'        },
@@ -26,6 +27,7 @@ const customerLinks: NavLink[] = [
 
 const technicianLinks: NavLink[] = [
   { to: '/dashboard',               icon: LayoutDashboard, label: 'Dashboard'      },
+  { to: '/dashboard/open-jobs',     icon: Search,          label: 'Open Jobs'      },
   { to: '/dashboard/jobs',          icon: Briefcase,       label: 'My Jobs'        },
   { to: '/dashboard/verification',  icon: Shield,          label: 'Verification'   },
   { to: '/dashboard/notifications', icon: Bell,            label: 'Notifications'  },
@@ -33,16 +35,47 @@ const technicianLinks: NavLink[] = [
   { to: '/dashboard/settings',      icon: Settings,        label: 'Settings'       },
 ]
 
+const adminLinks: NavLink[] = [
+  { to: '/dashboard',              icon: LayoutDashboard, label: 'Dashboard'        },
+  { to: '/admin/users',            icon: User,            label: 'Users'            },
+  { to: '/admin/verifications',    icon: Shield,          label: 'Verifications'    },
+  { to: '/admin/bookings',         icon: CalendarCheck,   label: 'Bookings'         },
+  { to: '/admin/jobs',             icon: Briefcase,       label: 'Jobs'             },
+  { to: '/admin/categories',       icon: Search,          label: 'Categories'       },
+  { to: '/admin/complaints',       icon: Bell,            label: 'Complaints'       },
+  { to: '/admin/notifications',    icon: Bell,            label: 'Notifications'    },
+  { to: '/dashboard/settings',     icon: Settings,        label: 'Settings'         },
+]
+
 export default function DashboardSidebar() {
   const { user, logout, refreshProfile } = useAuthStore()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const isTech = user?.role === 'TECHNICIAN'
-  const links = isTech ? technicianLinks : customerLinks
+  const isAdmin = user?.role === 'ADMIN'
+  const links = isAdmin ? adminLinks : isTech ? technicianLinks : customerLinks
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`
   const trustScore = (user as { trustScore?: number })?.trustScore ?? 0
   const avgRating = (user as { avgRating?: number })?.avgRating ?? 0
   const totalJobs = (user as { totalJobs?: number })?.totalJobs ?? 0
+
+  // Live job count and rating for technicians — override stale store values
+  const { data: liveJobs = [] } = useQuery<{ status: string }[]>({
+    queryKey: ['sidebar-jobs', user?.id],
+    queryFn: () => jobService.list(),
+    enabled: isTech && !!user?.id,
+    staleTime: 60_000,
+  })
+  const { data: liveReceivedReviews = [] } = useQuery<{ rating: number }[]>({
+    queryKey: ['sidebar-reviews', user?.id],
+    queryFn: () => reviewApi.get(`/reviews/technician/${user?.id}`).then(r => r.data).catch(() => []),
+    enabled: isTech && !!user?.id,
+    staleTime: 60_000,
+  })
+  const liveCompletedJobs = isTech ? liveJobs.filter(j => j.status === 'COMPLETED').length : totalJobs
+  const liveAvgRating = isTech && liveReceivedReviews.length > 0
+    ? liveReceivedReviews.reduce((s, r) => s + r.rating, 0) / liveReceivedReviews.length
+    : avgRating
 
   useEffect(() => {
     refreshProfile().then(() => {
@@ -102,7 +135,7 @@ export default function DashboardSidebar() {
                 {user?.firstName} {user?.lastName}
               </p>
               <p className="text-primary-200 text-xs mt-0.5">
-                {isTech ? 'Technician' : user?.role === 'ADMIN' ? 'Admin' : 'Customer'}
+                {isTech ? 'Technician' : isAdmin ? 'Admin' : 'Customer'}
               </p>
             </div>
           </div>
@@ -112,11 +145,11 @@ export default function DashboardSidebar() {
             <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/10">
               <div className="flex items-center gap-1 text-xs text-white/80">
                 <Star className="w-3 h-3 text-yellow-400 fill-yellow-400 flex-shrink-0" />
-                <span className="font-semibold">{avgRating > 0 ? avgRating.toFixed(1) : 'No rating'}</span>
+                <span className="font-semibold">{liveAvgRating > 0 ? liveAvgRating.toFixed(1) : 'No rating'}</span>
               </div>
               <span className="text-white/20 text-xs">|</span>
               <div className="flex items-center gap-1 text-xs text-white/80">
-                <span className="font-semibold">{totalJobs}</span>
+                <span className="font-semibold">{liveCompletedJobs}</span>
                 <span className="text-white/50">Jobs</span>
               </div>
               {trustScore > 0 && (
@@ -165,7 +198,11 @@ export default function DashboardSidebar() {
       </nav>
 
       {/* Help footer */}
-      <div className="px-4 py-3 border-t border-white/10 flex-shrink-0">
+      <div className="px-4 py-3 border-t border-white/10 flex-shrink-0 space-y-2">
+        <Link to="/" className="flex items-center gap-2 text-xs text-primary-200 hover:text-white transition-colors">
+          <Home className="w-3.5 h-3.5 flex-shrink-0" />
+          Back to Home
+        </Link>
         <Link to="/dashboard/support" className="flex items-center gap-2 text-xs text-primary-200 hover:text-white transition-colors">
           <HelpCircle className="w-3.5 h-3.5 flex-shrink-0" />
           Need help? Contact support

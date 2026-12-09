@@ -36,3 +36,119 @@ export const jobApi     = createClient(JOB_API)
 export const paymentApi = createClient(PAYMENT_API)
 export const reviewApi  = createClient(REVIEW_API)
 export const notifApi   = createClient(NOTIF_API)
+
+// ═══════════════════════════════════════════════════════════════
+// API Helper Methods
+// ═══════════════════════════════════════════════════════════════
+
+// ────────────────── Booking API ──────────────────
+export const bookingService = {
+  /** Get a single booking by ID */
+  get: (id: string) => bookingApi.get(`/bookings/${id}`).then(r => r.data),
+
+  /** Browse open (PENDING) bookings available for technicians */
+  getOpen: () => bookingApi.get('/bookings/open').then(r => r.data),
+
+  /** List customer bookings with optional filters (returns { data, total, page }) */
+  list: (params?: { status?: string; service?: string; page?: number; limit?: number }) =>
+    bookingApi.get('/bookings', { params }).then(r => r.data),
+
+  /** Get booking stats (counts per status) */
+  stats: () => bookingApi.get('/bookings/stats').then(r => r.data),
+
+  /** Create a new booking */
+  create: (data: any) => bookingApi.post('/bookings', data).then(r => r.data),
+
+  /** Upload a problem photo; returns { url } */
+  uploadImage: (file: File) => {
+    const fd = new FormData()
+    fd.append('image', file)
+    return bookingApi.post('/bookings/upload-image', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }).then(r => r.data as { url: string })
+  },
+
+  /** Technician accepts a booking (first-come-first-serve) */
+  accept: (id: string) => bookingApi.patch(`/bookings/${id}/accept`).then(r => r.data),
+
+  /** Cancel a booking */
+  cancel: (id: string) => bookingApi.patch(`/bookings/${id}/cancel`).then(r => r.data),
+
+  /** Customer updates a PENDING booking (description, location, schedule) */
+  update: (id: string, data: { problemDescription?: string; location?: string; preferredSchedule?: string }) =>
+    bookingApi.patch(`/bookings/${id}`, data).then(r => r.data),
+}
+
+// ────────────────── Quote API ──────────────────
+export const quoteService = {
+  /** Technician submits a quote for a booking */
+  submit: (data: { 
+    bookingId: string; 
+    amountMinorUnits: number; // Cost in minor units (cents)
+    currency: string;
+    description: string; 
+    validUntil: string; // ISO date string
+    terms: string;
+  }) =>
+    quoteApi.post('/quotes', data).then(r => r.data),
+  
+  /** Get all quotes for a specific booking (customer view) */
+  getForBooking: (bookingId: string) => quoteApi.get(`/quotes/booking/${bookingId}`).then(r => r.data),
+  
+  /** Technician: get my quote for a booking */
+  getMyQuote: (bookingId: string) => quoteApi.get(`/quotes/booking/${bookingId}/my-quote`).then(r => r.data),
+  
+  /** Technician: update existing pending quote */
+  update: (quoteId: string, data: {
+    bookingId: string;
+    amountMinorUnits: number;
+    currency: string;
+    description: string;
+    validUntil: string;
+    terms: string;
+  }) =>
+    quoteApi.patch(`/quotes/${quoteId}`, data).then(r => r.data),
+  
+  /** Customer accepts a quote (triggers job creation + technician assignment) */
+  accept: (id: string) => quoteApi.patch(`/quotes/${id}/accept`).then(r => r.data),
+  
+  /** Customer declines a quote */
+  decline: (id: string) => quoteApi.patch(`/quotes/${id}/decline`).then(r => r.data),
+}
+
+// ────────────────── Job API ──────────────────
+export const jobService = {
+  /** Get all jobs for the authenticated technician */
+  list: () => jobApi.get('/jobs/my').then(r => r.data),
+
+  /** Get a single job by ID */
+  get: (id: string) => jobApi.get(`/jobs/${id}`).then(r => r.data),
+
+  /** Get job by booking ID (used by customers to find the jobId for review submission) */
+  getByBooking: (bookingId: string) => jobApi.get(`/jobs/booking/${bookingId}`).then(r => r.data),
+
+  /** Update job status (ASSIGNED → TECHNICIAN_EN_ROUTE → IN_PROGRESS → COMPLETED) */
+  updateStatus: (id: string, status: string) => jobApi.patch(`/jobs/${id}/status`, { status }).then(r => r.data),
+}
+
+// ────────────────── Payment API ──────────────────
+export const paymentService = {
+  /** Get payment for a specific booking */
+  getByBooking: (bookingId: string) => paymentApi.get(`/payments/booking/${bookingId}`).then(r => r.data),
+  
+  /** Get a single payment by ID */
+  get: (id: string) => paymentApi.get(`/payments/${id}`).then(r => r.data),
+  
+  /** Initiate a payment */
+  initiate: (data: any) => paymentApi.post('/payments', data).then(r => r.data),
+}
+
+// ────────────────── Review API ──────────────────
+export const reviewService = {
+  /** Submit a review (requires jobId, validates COMPLETED status) */
+  submit: (data: { jobId: string; rating: number; comment?: string }) =>
+    reviewApi.post('/reviews', data).then(r => r.data),
+  
+  /** Get all reviews for a technician */
+  getForTechnician: (technicianId: string) => reviewApi.get(`/reviews/technician/${technicianId}`).then(r => r.data),
+}

@@ -25,6 +25,8 @@ export function getStatusClass(status: string) {
     IN_PROGRESS:'badge-blue', COMPLETED:'badge-green', CANCELLED:'badge-red',
     APPROVED:'badge-green', REJECTED:'badge-red', PENDING_REVIEW:'badge-orange',
     ACTIVE:'badge-green', SUSPENDED:'badge-red',
+    ACCEPTED:'badge-green', DECLINED:'badge-red',
+    TECHNICIAN_EN_ROUTE:'badge-blue',
   }
   return m[status] ?? 'badge-gray'
 }

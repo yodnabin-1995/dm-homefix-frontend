@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
 import { useAuthStore } from '../../store/authStore'
-import { accountApi, bookingApi, reviewApi } from '../../lib/api'
+import { accountApi, bookingApi, reviewApi, jobService } from '../../lib/api'
 import {
   Camera, Loader2, Save, CheckCircle, Star, Briefcase,
   MapPin, Phone, Mail, Globe, Eye, Edit3, Settings,
@@ -73,17 +73,37 @@ export default function ProfilePage() {
 
   const { data: bookings = [] } = useQuery<{ id: string; status: string; serviceCategoryId: string; createdAt: string }[]>({
     queryKey: ['profile-bookings', u?.id],
-    queryFn: () => bookingApi.get('/bookings').then(r => r.data),
-    enabled: !isTech && !!u?.id,
+    queryFn: () => bookingApi.get('/bookings').then(r => r.data?.data ?? r.data),
   })
 
-  const { data: reviews = [] } = useQuery<{ id: string; rating: number; createdAt: string }[]>({
+  // Reviews submitted by this technician (kept for future use — received reviews used for stats)
+  const { data: _reviews = [] } = useQuery<{ id: string; rating: number; createdAt: string }[]>({
     queryKey: ['profile-reviews', u?.id],
     queryFn: () => reviewApi.get('/reviews/my').then(r => r.data).catch(() => []),
     enabled: isTech && !!u?.id,
   })
 
-  const perfData = reviews.slice(-6).map((r, i) => ({
+  // Live job count from job-service (accurate, not stale account DB value)
+  const { data: liveJobs = [] } = useQuery<{ id: string; status: string; finalAmount?: number }[]>({
+    queryKey: ['profile-jobs', u?.id],
+    queryFn: () => jobService.list(),
+    enabled: isTech && !!u?.id,
+  })
+
+  // Live reviews received about this technician (for accurate avgRating)
+  const { data: receivedReviews = [] } = useQuery<{ id: string; rating: number; createdAt: string }[]>({
+    queryKey: ['profile-received-reviews', u?.id],
+    queryFn: () => reviewApi.get(`/reviews/technician/${u?.id}`).then(r => r.data).catch(() => []),
+    enabled: isTech && !!u?.id,
+  })
+
+  // Computed live stats — override stale store values
+  const liveCompletedJobs = liveJobs.filter(j => j.status === 'COMPLETED').length
+  const liveAvgRating = receivedReviews.length > 0
+    ? receivedReviews.reduce((s, r) => s + r.rating, 0) / receivedReviews.length
+    : 0
+
+  const perfData = receivedReviews.slice(-6).map((r, i) => ({
     month: ['Jan','Feb','Mar','Apr','May','Jun'][i] || `M${i+1}`,
     rating: r.rating,
   }))
@@ -106,6 +126,18 @@ export default function ProfilePage() {
       toast.success(t('profile.photoUpdated'))
     } catch { toast.error(t('profile.uploadFailed')); setAvatarUrl(u?.avatarUrl || null) }
     finally { setUploading(false); if (fileInputRef.current) fileInputRef.current.value = '' }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!confirm('Remove your profile photo?')) return
+    setUploading(true)
+    try {
+      await accountApi.delete('/profile/avatar')
+      setAvatarUrl(null)
+      updateUser({ ...user, avatarUrl: null } as never)
+      toast.success('Profile photo removed')
+    } catch { toast.error('Failed to remove photo') }
+    finally { setUploading(false) }
   }
 
   async function handleSave() {
@@ -161,25 +193,50 @@ export default function ProfilePage() {
             <div className="space-y-5">
               <div className="card">
                 <div className="flex flex-col items-center text-center mb-5">
-                  <div className="relative cursor-pointer group mb-3" onClick={() => fileInputRef.current?.click()}>
+                  {/* Circular avatar with Change/Remove controls */}
+                  <div className="relative mb-4">
                     {avatarUrl
-                      ? <img src={avatarUrl} alt="" className="w-20 h-20 rounded-full object-cover ring-4 ring-primary-50" />
-                      : <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-2xl ring-4 ring-primary-50">{initials}</div>
+                      ? <img src={avatarUrl} alt="" className="w-24 h-24 rounded-full object-cover ring-4 ring-primary-100 shadow-md" />
+                      : <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary-400 to-primary-700 flex items-center justify-center text-white font-bold text-2xl ring-4 ring-primary-100 shadow-md">{initials}</div>
                     }
-                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      {uploading ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Camera className="w-5 h-5 text-white" />}
-                    </div>
-                    <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} />
+                    {uploading && (
+                      <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center">
+                        <Loader2 className="w-6 h-6 text-white animate-spin" />
+                      </div>
+                    )}
                   </div>
+
+                  {/* Avatar action buttons */}
+                  <div className="flex items-center gap-2 mb-3">
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      {avatarUrl ? 'Change' : 'Upload'}
+                    </button>
+                    {avatarUrl && (
+                      <button
+                        onClick={handleRemoveAvatar}
+                        disabled={uploading}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-400 mb-3">JPEG, PNG or WebP · max 5 MB</p>
+                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} />
                   {isVerified && <VerifiedBadge type="technician" label={t('profile.verifiedTech')} />}
                   <h2 className="text-lg font-bold text-gray-900 mt-2">{u?.firstName} {u?.lastName}</h2>
                   {u?.tagline && <p className="text-sm text-primary-600 font-medium mt-0.5">{u.tagline}</p>}
                   {u?.specialization && <p className="text-sm text-gray-500 mt-0.5">{u.specialization}</p>}
-                  {(u?.avgRating ?? 0) > 0 && (
+                  {liveAvgRating > 0 && (
                     <div className="flex items-center gap-1 mt-2">
                       <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                      <span className="font-bold text-gray-900 text-sm">{Number(u?.avgRating).toFixed(1)}</span>
-                      <span className="text-gray-400 text-xs">({reviews.length} reviews)</span>
+                      <span className="font-bold text-gray-900 text-sm">{liveAvgRating.toFixed(1)}</span>
+                      <span className="text-gray-400 text-xs">({receivedReviews.length} reviews)</span>
                     </div>
                   )}
                 </div>
@@ -192,8 +249,8 @@ export default function ProfilePage() {
 
               <div className="card">
                 <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="stat-pill"><span className="text-xl font-bold text-primary-700">{u?.totalJobs ?? 0}</span><span className="text-xs text-gray-500 mt-0.5">{t('profile.completedJobs')}</span></div>
-                  <div className="stat-pill"><span className="text-xl font-bold text-primary-700">{u?.totalJobs ? '95%' : '-'}</span><span className="text-xs text-gray-500 mt-0.5">{t('profile.successRate')}</span></div>
+                  <div className="stat-pill"><span className="text-xl font-bold text-primary-700">{liveCompletedJobs}</span><span className="text-xs text-gray-500 mt-0.5">{t('profile.completedJobs')}</span></div>
+                  <div className="stat-pill"><span className="text-xl font-bold text-primary-700">{liveCompletedJobs > 0 ? '95%' : '-'}</span><span className="text-xs text-gray-500 mt-0.5">{t('profile.successRate')}</span></div>
                   <div className="stat-pill"><span className="text-xl font-bold text-primary-700">{u?.yearsOfExperience ?? 0}+</span><span className="text-xs text-gray-500 mt-0.5">Yrs</span></div>
                 </div>
               </div>
@@ -278,9 +335,9 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid grid-cols-3 gap-4 mb-5">
                   {[
-                    { icon: Star,       bg: 'bg-yellow-50', color: 'text-yellow-500', value: (u?.avgRating ?? 0) > 0 ? Number(u?.avgRating).toFixed(1) : 'N/A', label: t('dashboard.avgRating') },
-                    { icon: CheckCircle,bg: 'bg-green-50',  color: 'text-green-600',  value: (u?.totalJobs ?? 0) > 0 ? '95%' : 'N/A', label: t('profile.successRate') },
-                    { icon: Briefcase,  bg: 'bg-primary-50',color: 'text-primary-600',value: u?.totalJobs ?? 0, label: t('profile.completedJobs') },
+                    { icon: Star,       bg: 'bg-yellow-50', color: 'text-yellow-500', value: liveAvgRating > 0 ? liveAvgRating.toFixed(1) : 'N/A', label: t('dashboard.avgRating') },
+                    { icon: CheckCircle,bg: 'bg-green-50',  color: 'text-green-600',  value: liveCompletedJobs > 0 ? '95%' : 'N/A', label: t('profile.successRate') },
+                    { icon: Briefcase,  bg: 'bg-primary-50',color: 'text-primary-600',value: liveCompletedJobs, label: t('profile.completedJobs') },
                   ].map(({ icon: Icon, bg, color, value, label }) => (
                     <div key={label} className="flex items-center gap-2">
                       <div className={`w-9 h-9 ${bg} rounded-xl flex items-center justify-center`}><Icon className={`w-5 h-5 ${color}`} /></div>
@@ -339,16 +396,41 @@ export default function ProfilePage() {
               <div className="card relative overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-r from-primary-600 to-primary-800 rounded-t-2xl" />
                 <div className="relative pt-10 flex flex-col items-center text-center">
-                  <div className="relative cursor-pointer group mb-2" onClick={() => fileInputRef.current?.click()}>
+                  {/* Circular avatar */}
+                  <div className="relative mb-3">
                     {avatarUrl
-                      ? <img src={avatarUrl} alt="" className="w-20 h-20 rounded-full object-cover ring-4 ring-white" />
-                      : <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-2xl ring-4 ring-white">{initials}</div>
+                      ? <img src={avatarUrl} alt="" className="w-24 h-24 rounded-full object-cover ring-4 ring-white shadow-md" />
+                      : <div className="w-24 h-24 rounded-full bg-primary-100 flex items-center justify-center text-primary-700 font-bold text-2xl ring-4 ring-white shadow-md">{initials}</div>
                     }
-                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      {uploading ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Camera className="w-5 h-5 text-white" />}
-                    </div>
-                    <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} />
+                    {uploading && (
+                      <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center">
+                        <Loader2 className="w-6 h-6 text-white animate-spin" />
+                      </div>
+                    )}
                   </div>
+
+                  {/* Change / Remove buttons */}
+                  <div className="flex items-center gap-2 mb-2">
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-primary-600 bg-primary-50 hover:bg-primary-100 border border-primary-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      {avatarUrl ? 'Change' : 'Upload'}
+                    </button>
+                    {avatarUrl && (
+                      <button
+                        onClick={handleRemoveAvatar}
+                        disabled={uploading}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-400 mb-2">JPEG, PNG or WebP · max 5 MB</p>
+                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleAvatarChange} />
                   {isVerified && <VerifiedBadge type="customer" label={t('profile.verifiedCust')} />}
                   <h2 className="text-xl font-bold text-gray-900 mt-2">{u?.firstName} {u?.lastName}</h2>
                   {u?.email && <p className="text-sm text-gray-500 mt-0.5">{u.email}</p>}

@@ -9,7 +9,7 @@ import { useT } from '../../hooks/useTranslation'
 import {
   Shield, CheckCircle, Loader2, Upload, FileText,
   Clock, AlertCircle, ChevronRight, Phone, MapPin,
-  Briefcase, Info,
+  Briefcase, Info, Eye,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -98,6 +98,17 @@ export default function VerificationPage() {
   const trustScore = (user as { trustScore?: number })?.trustScore
 
   const [step, setStep] = useState(0)
+  const [presignCache, setPresignCache] = useState<Record<string, string>>({})
+
+  async function openDoc(objectKey: string) {
+    if (!objectKey) return
+    if (presignCache[objectKey]) { window.open(presignCache[objectKey], '_blank'); return }
+    try {
+      const { data } = await tvApi.post('/verification/documents/presign', { objectKey })
+      setPresignCache(prev => ({ ...prev, [objectKey]: data.url }))
+      window.open(data.url, '_blank')
+    } catch { toast.error('Could not load document. Please try again.') }
+  }
   const [form, setForm] = useState({
     bio: '', phoneNumber: '', serviceArea: '', experienceYears: 0,
     serviceCategories: [] as string[],
@@ -271,8 +282,10 @@ export default function VerificationPage() {
                         </div>
                         <span className={`text-sm font-medium flex-1 ${url ? 'text-green-700' : 'text-gray-400'}`}>{label}</span>
                         {url && (
-                          <a href={url} target="_blank" rel="noreferrer"
-                            className="text-xs text-primary-600 font-semibold hover:underline">View</a>
+                          <button onClick={() => openDoc(url)}
+                            className="text-xs text-primary-600 font-semibold hover:underline flex items-center gap-1">
+                            <Eye className="w-3 h-3" /> View
+                          </button>
                         )}
                         {!url && <span className="text-xs text-gray-400">Not provided</span>}
                       </div>
@@ -331,8 +344,19 @@ export default function VerificationPage() {
           )}
 
           {/* New application form */}
-          {!isLoading && !app && (
+          {!isLoading && (!app || ['REJECTED', 'REVOKED'].includes(app?.status)) && (
             <div className="space-y-5">
+              {app && ['REJECTED', 'REVOKED'].includes(app.status) && (
+                <div className="card bg-orange-50 border border-orange-200">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-orange-800 text-sm">Start a New Application</p>
+                      <p className="text-xs text-orange-700 mt-0.5">Your previous application was {app.status.toLowerCase()}. Fill in the form below to apply again with updated information.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* How it works info */}
               <div className="card bg-primary-50 border border-primary-100">

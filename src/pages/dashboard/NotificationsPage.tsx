@@ -2,27 +2,33 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { notifApi } from '../../lib/api'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
-import { Bell, CalendarCheck, CreditCard, Shield, Star, Briefcase, Settings, CheckCheck, X, Trash2, Info } from 'lucide-react'
+import { Bell, CalendarCheck, CreditCard, Shield, Star, Briefcase, Settings, Check, Trash2, Info } from 'lucide-react'
 import { timeAgo } from '../../lib/utils'
 import { useT } from '../../hooks/useTranslation'
 import toast from 'react-hot-toast'
 
 interface Notification {
-  id: string; subject: string; body: string;
-  type: string; channel: string; read: boolean; createdAt: string;
+  id: string
+  subject: string
+  body: string
+  type: string
+  channel: string
+  read: boolean
+  createdAt: string
 }
 
-const TYPE_CFG: Record<string, {
+const TYPE_CONFIG: Record<string, {
   icon: React.ComponentType<{ className?: string }>
-  iconBg: string; iconColor: string; borderColor: string;
+  bg: string
+  color: string
 }> = {
-  BOOKING:      { icon: CalendarCheck, iconBg: 'bg-blue-100',   iconColor: 'text-blue-600',   borderColor: 'border-blue-200'   },
-  PAYMENT:      { icon: CreditCard,    iconBg: 'bg-green-100',  iconColor: 'text-green-600',  borderColor: 'border-green-200'  },
-  VERIFICATION: { icon: Shield,        iconBg: 'bg-purple-100', iconColor: 'text-purple-600', borderColor: 'border-purple-200' },
-  REVIEW:       { icon: Star,          iconBg: 'bg-yellow-100', iconColor: 'text-yellow-600', borderColor: 'border-yellow-200' },
-  JOB:          { icon: Briefcase,     iconBg: 'bg-orange-100', iconColor: 'text-orange-600', borderColor: 'border-orange-200' },
-  SYSTEM:       { icon: Settings,      iconBg: 'bg-gray-100',   iconColor: 'text-gray-600',   borderColor: 'border-gray-200'   },
-  GENERAL:      { icon: Info,          iconBg: 'bg-primary-100',iconColor: 'text-primary-600',borderColor: 'border-primary-200'},
+  BOOKING:      { icon: CalendarCheck, bg: 'bg-blue-50',    color: 'text-blue-600'   },
+  PAYMENT:      { icon: CreditCard,    bg: 'bg-green-50',   color: 'text-green-600'  },
+  VERIFICATION: { icon: Shield,        bg: 'bg-purple-50',  color: 'text-purple-600' },
+  REVIEW:       { icon: Star,          bg: 'bg-yellow-50',  color: 'text-yellow-600' },
+  JOB:          { icon: Briefcase,     bg: 'bg-orange-50',  color: 'text-orange-600' },
+  SYSTEM:       { icon: Settings,      bg: 'bg-gray-50',    color: 'text-gray-600'   },
+  GENERAL:      { icon: Info,          bg: 'bg-primary-50', color: 'text-primary-600'},
 }
 
 export default function NotificationsPage() {
@@ -35,81 +41,109 @@ export default function NotificationsPage() {
     refetchInterval: 30000,
   })
 
-  const { data: unreadData } = useQuery<{ count: number }>({
-    queryKey: ['notif-unread-count'],
-    queryFn: () => notifApi.get('/notifications/my/unread-count').then(r => r.data),
-    refetchInterval: 30000,
-  })
-
   const markReadMutation = useMutation({
     mutationFn: (id: string) => notifApi.patch(`/notifications/${id}/read`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-notifications', 'notif-unread-count'] }),
-  })
-  const markAllMutation = useMutation({
-    mutationFn: () => notifApi.patch('/notifications/read-all'),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['my-notifications', 'notif-unread-count'] }); toast.success('All marked as read') },
-  })
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => notifApi.delete(`/notifications/${id}`),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['my-notifications', 'notif-unread-count'] }); toast.success('Notification removed') },
-  })
-  const deleteAllMutation = useMutation({
-    mutationFn: () => notifApi.delete('/notifications'),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['my-notifications', 'notif-unread-count'] }); toast.success('All notifications cleared') },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-notifications'] })
+      qc.invalidateQueries({ queryKey: ['notif-unread-count'] })
+    },
   })
 
-  const unread = unreadData?.count ?? notifications.filter(n => !n.read).length
+  const markAllMutation = useMutation({
+    mutationFn: () => notifApi.patch('/notifications/read-all'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-notifications'] })
+      qc.invalidateQueries({ queryKey: ['notif-unread-count'] })
+      toast.success('All notifications marked as read')
+    },
+    onError: () => toast.error('Failed to mark all as read'),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => notifApi.delete(`/notifications/${id}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-notifications'] })
+      qc.invalidateQueries({ queryKey: ['notif-unread-count'] })
+      toast.success('Notification deleted')
+    },
+  })
+
+  const deleteAllMutation = useMutation({
+    mutationFn: () => notifApi.delete('/notifications'),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-notifications'] })
+      qc.invalidateQueries({ queryKey: ['notif-unread-count'] })
+      toast.success('All notifications cleared')
+    },
+  })
+
+  const unreadCount = notifications.filter(n => !n.read).length
 
   return (
     <div className="dashboard-layout">
       <DashboardSidebar />
       <main className="dashboard-main">
-        <DashboardTopbar title={t('notifications.title')} subtitle={t('notifications.subtitle')} />
-        <div className="max-w-2xl mx-auto p-6 space-y-6">
+        <DashboardTopbar title={t('notifications.title')} />
+        <div className="dashboard-content max-w-4xl">
 
-          {/* Actions row */}
-          <div className="flex items-center justify-end gap-2">
-            {notifications.length > 0 && (
-              <div className="flex items-center gap-2">
-                {unread > 0 && (
-                  <button onClick={() => markAllMutation.mutate()}
-                    disabled={markAllMutation.isPending}
-                    className="btn-secondary text-xs px-3 py-2">
-                    <CheckCheck className="w-3.5 h-3.5" />
-                    {t('notifications.markAll')}
-                  </button>
-                )}
-                <button
-                  onClick={() => { if (confirm(t('notifications.clearAll') + '?')) deleteAllMutation.mutate() }}
-                  disabled={deleteAllMutation.isPending}
-                  className="inline-flex items-center gap-1.5 text-xs text-red-500 font-semibold border border-red-200 px-3 py-2 rounded-lg hover:bg-red-50 transition-colors">
-                  <Trash2 className="w-3.5 h-3.5" />
-                  {t('notifications.clearAll')}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Summary bar */}
+          {/* Header with stats and actions */}
           {notifications.length > 0 && (
-            <div className="flex items-center gap-6 text-sm">
-              <span className="text-gray-500"><span className="font-semibold text-gray-900">{notifications.length}</span> {t('notifications.total')}</span>
-              <span className={`font-semibold ${unread > 0 ? 'text-orange-600' : 'text-gray-400'}`}>
-                {unread} {t('notifications.unread')}
-              </span>
+            <div className="card">
+              <div className="flex items-center justify-between">
+                {/* Stats */}
+                <div className="flex items-center gap-6">
+                  <div>
+                    <p className="text-xs text-gray-500">{t('notifications.total')}</p>
+                    <p className="text-2xl font-bold text-gray-900">{notifications.length}</p>
+                  </div>
+                  <div className="h-10 w-px bg-gray-200" />
+                  <div>
+                    <p className="text-xs text-gray-500">{t('notifications.unread')}</p>
+                    <p className="text-2xl font-bold text-primary-600">{unreadCount}</p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-2">
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={() => markAllMutation.mutate()}
+                      disabled={markAllMutation.isPending}
+                      className="btn-secondary text-sm"
+                    >
+                      <Check className="w-4 h-4" />
+                      {t('notifications.markAll')}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      if (confirm('Clear all notifications? This cannot be undone.')) {
+                        deleteAllMutation.mutate()
+                      }
+                    }}
+                    disabled={deleteAllMutation.isPending}
+                    className="btn-ghost text-sm text-red-600 hover:bg-red-50 border border-red-200"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    {t('notifications.clearAll')}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
-          {/* Loading */}
+          {/* Loading state */}
           {isLoading && (
-            <div className="space-y-3">
-              {[1,2,3,4].map(i => (
-                <div key={i} className="card flex items-start gap-4 animate-pulse">
-                  <div className="w-10 h-10 rounded-xl bg-gray-100 flex-shrink-0" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-gray-100 rounded w-3/4" />
-                    <div className="h-3 bg-gray-100 rounded w-full" />
-                    <div className="h-3 bg-gray-100 rounded w-1/4" />
+            <div className="space-y-2">
+              {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="card animate-pulse">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 bg-gray-100 rounded-xl" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-gray-100 rounded w-3/4" />
+                      <div className="h-3 bg-gray-100 rounded w-full" />
+                      <div className="h-3 bg-gray-100 rounded w-1/3" />
+                    </div>
                   </div>
                 </div>
               ))}
@@ -118,72 +152,86 @@ export default function NotificationsPage() {
 
           {/* Empty state */}
           {!isLoading && notifications.length === 0 && (
-            <div className="card empty-state">
-              <div className="w-16 h-16 bg-primary-50 rounded-full flex items-center justify-center mb-4">
-                <Bell className="w-8 h-8 text-primary-300" />
+            <div className="card empty-state py-16">
+              <div className="w-20 h-20 bg-primary-50 rounded-full flex items-center justify-center mb-4">
+                <Bell className="w-10 h-10 text-primary-300" />
               </div>
-              <h3 className="text-base font-bold text-gray-700 mb-1">{t('notifications.empty')}</h3>
-              <p className="text-sm text-gray-400 max-w-xs text-center">{t('notifications.emptyDesc')}</p>
+              <h3 className="text-lg font-bold text-gray-700 mb-2">{t('notifications.empty')}</h3>
+              <p className="text-sm text-gray-400 max-w-sm text-center">{t('notifications.emptyDesc')}</p>
             </div>
           )}
 
           {/* Notification list */}
           {!isLoading && notifications.length > 0 && (
-            <div className="space-y-3">
-              {notifications.map(n => {
-                const cfg = TYPE_CFG[n.type] ?? TYPE_CFG.GENERAL
-                const Icon = cfg.icon
+            <div className="space-y-2">
+              {notifications.map(notif => {
+                const config = TYPE_CONFIG[notif.type] ?? TYPE_CONFIG.GENERAL
+                const Icon = config.icon
                 return (
                   <div
-                    key={n.id}
-                    onClick={() => !n.read && markReadMutation.mutate(n.id)}
-                    className={`group relative bg-white rounded-2xl border p-4 cursor-pointer transition-all hover:shadow-md ${
-                      n.read
-                        ? 'border-gray-100'
-                        : `border-l-4 ${cfg.borderColor} shadow-sm`
+                    key={notif.id}
+                    className={`card group relative transition-all hover:shadow-md ${
+                      notif.read ? 'bg-white' : 'bg-blue-50/30 ring-1 ring-blue-100'
                     }`}
                   >
                     <div className="flex items-start gap-4">
-
                       {/* Icon */}
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${cfg.iconBg}`}>
-                        <Icon className={`w-5 h-5 ${cfg.iconColor}`} />
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${config.bg}`}>
+                        <Icon className={`w-6 h-6 ${config.color}`} />
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-3">
-                          <p className={`text-sm leading-snug ${n.read ? 'text-gray-700' : 'font-semibold text-gray-900'}`}>
-                            {n.subject}
-                          </p>
-                          <div className="flex items-center gap-1.5 flex-shrink-0">
-                            {!n.read && (
-                              <span className="w-2.5 h-2.5 bg-primary-600 rounded-full flex-shrink-0" />
-                            )}
-                            {/* Delete on hover */}
-                            <button
-                              onClick={e => { e.stopPropagation(); deleteMutation.mutate(n.id) }}
-                              className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center hover:bg-red-50 rounded-lg transition-all text-red-400">
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                        <div className="flex items-start justify-between gap-3 mb-1">
+                          <h3 className={`text-sm leading-snug ${notif.read ? 'text-gray-700' : 'font-bold text-gray-900'}`}>
+                            {notif.subject}
+                          </h3>
+                          {!notif.read && (
+                            <span className="w-2 h-2 bg-primary-600 rounded-full mt-1 flex-shrink-0" />
+                          )}
                         </div>
 
-                        <p className="text-xs text-gray-500 mt-1 leading-relaxed line-clamp-2">
-                          {n.body}
+                        <p className="text-sm text-gray-600 leading-relaxed mb-2">
+                          {notif.body}
                         </p>
 
-                        <div className="flex items-center gap-3 mt-2">
-                          <span className="text-xs text-gray-400">{timeAgo(n.createdAt)}</span>
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${cfg.iconBg} ${cfg.iconColor}`}>
-                            {n.type.replace('_', ' ')}
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs text-gray-400">{timeAgo(notif.createdAt)}</span>
+                          <span className={`text-xs font-medium px-2 py-0.5 rounded-md ${config.bg} ${config.color}`}>
+                            {notif.type.replace('_', ' ')}
                           </span>
-                          {n.read && (
-                            <span className="flex items-center gap-1 text-xs text-gray-300">
-                              <CheckCheck className="w-3 h-3" /> Read
+                          {notif.read && (
+                            <span className="flex items-center gap-1 text-xs text-gray-400">
+                              <Check className="w-3 h-3" /> Read
                             </span>
                           )}
                         </div>
+                      </div>
+
+                      {/* Actions (show on hover) */}
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {!notif.read && (
+                          <button
+                            onClick={() => markReadMutation.mutate(notif.id)}
+                            disabled={markReadMutation.isPending}
+                            className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-blue-50 text-blue-600 transition-colors"
+                            title="Mark as read"
+                          >
+                            <Check className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            if (confirm('Delete this notification?')) {
+                              deleteMutation.mutate(notif.id)
+                            }
+                          }}
+                          disabled={deleteMutation.isPending}
+                          className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-red-50 text-red-500 transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
                   </div>
