@@ -16,7 +16,8 @@ import toast from 'react-hot-toast'
 interface Application {
   id: string; status: string; bio: string; experienceYears: number;
   serviceArea: string; serviceCategories: string[]; phoneNumber?: string;
-  nationalIdUrl?: string; certificateUrl?: string; profilePhotoUrl?: string;
+  nationalIdUrl?: string; nationalIdFrontUrl?: string; nationalIdBackUrl?: string
+  certificateUrl?: string; profilePhotoUrl?: string;
   submittedAt?: string; reviewedAt?: string; adminNotes?: string; rejectionReason?: string;
   decisions: { id: string; decision: string; reason?: string; createdAt: string }[];
 }
@@ -112,7 +113,8 @@ export default function VerificationPage() {
   const [form, setForm] = useState({
     bio: '', phoneNumber: '', serviceArea: '', experienceYears: 0,
     serviceCategories: [] as string[],
-    nationalIdUrl: '', certificateUrl: '', profilePhotoUrl: '',
+    nationalIdUrl: '', nationalIdFrontUrl: '', nationalIdBackUrl: '',
+    certificateUrl: '', profilePhotoUrl: '',
   })
   const [submitting, setSubmitting] = useState(false)
 
@@ -149,14 +151,16 @@ export default function VerificationPage() {
     if (!form.bio || !form.serviceArea || !form.phoneNumber || form.serviceCategories.length === 0) {
       toast.error('Fill in all required fields'); return
     }
-    if (!form.nationalIdUrl) { toast.error('National ID is required'); return }
+    if (!form.nationalIdFrontUrl) { toast.error('National ID front side is required'); return }
+    if (!form.nationalIdBackUrl)  { toast.error('National ID back side is required');  return }
     if (!form.certificateUrl) { toast.error('Trade certificate is required'); return }
     setSubmitting(true)
     try {
       const { data: draft } = await tvApi.post('/verification/applications', {
         bio: form.bio, experienceYears: Number(form.experienceYears),
         serviceCategories: form.serviceCategories, serviceArea: form.serviceArea,
-        phoneNumber: form.phoneNumber, nationalIdUrl: form.nationalIdUrl,
+        phoneNumber: form.phoneNumber, nationalIdUrl: form.nationalIdFrontUrl,
+        nationalIdFrontUrl: form.nationalIdFrontUrl, nationalIdBackUrl: form.nationalIdBackUrl,
         certificateUrl: form.certificateUrl, profilePhotoUrl: form.profilePhotoUrl,
       })
       await tvApi.post(`/verification/applications/${draft.id}/submit`)
@@ -272,9 +276,10 @@ export default function VerificationPage() {
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Documents Submitted</p>
                   <div className="space-y-2">
                     {[
-                      { label: 'National ID Card',     url: app.nationalIdUrl     },
-                      { label: 'Trade Certificate',    url: app.certificateUrl    },
-                      { label: 'Face / Profile Photo', url: app.profilePhotoUrl   },
+                      { label: 'National ID — Front',  url: app.nationalIdFrontUrl ?? app.nationalIdUrl },
+                      { label: 'National ID — Back',   url: app.nationalIdBackUrl                       },
+                      { label: 'Trade Certificate',    url: app.certificateUrl                          },
+                      { label: 'Face / Profile Photo', url: app.profilePhotoUrl                         },
                     ].map(({ label, url }) => (
                       <div key={label} className={`flex items-center gap-3 p-3 rounded-xl ${url ? 'bg-green-50' : 'bg-gray-50'}`}>
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${url ? 'bg-green-100' : 'bg-gray-100'}`}>
@@ -447,9 +452,12 @@ export default function VerificationPage() {
                     <p>✓ Confirms professional training for the services you offer</p>
                     <p>✓ Protects customers from unqualified service providers</p>
                   </div>
-                  <DocUploadField label="National ID Card (Front & Back)"
-                    description="Ethiopian national ID — both sides in one photo or PDF. Max 10 MB."
-                    value={form.nationalIdUrl} onChange={url => setForm(f => ({ ...f, nationalIdUrl: url }))} />
+                  <DocUploadField label="National ID Card — Front Side"
+                    description="Clear photo of the FRONT of your Ethiopian national ID. Max 10 MB."
+                    value={form.nationalIdFrontUrl} onChange={url => setForm(f => ({ ...f, nationalIdFrontUrl: url, nationalIdUrl: url }))} />
+                  <DocUploadField label="National ID Card — Back Side"
+                    description="Clear photo of the BACK of your Ethiopian national ID. Max 10 MB."
+                    value={form.nationalIdBackUrl} onChange={url => setForm(f => ({ ...f, nationalIdBackUrl: url }))} />
                   <DocUploadField label="Trade / Vocational Certificate"
                     description="TVET certificate, university degree, or apprenticeship letter. Max 10 MB."
                     value={form.certificateUrl} onChange={url => setForm(f => ({ ...f, certificateUrl: url }))} />
