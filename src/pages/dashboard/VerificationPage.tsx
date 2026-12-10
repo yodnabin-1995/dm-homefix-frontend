@@ -156,16 +156,26 @@ export default function VerificationPage() {
     if (!form.certificateUrl) { toast.error('Trade certificate is required'); return }
     setSubmitting(true)
     try {
-      const { data: draft } = await tvApi.post('/verification/applications', {
+      const payload = {
         bio: form.bio, experienceYears: Number(form.experienceYears),
         serviceCategories: form.serviceCategories, serviceArea: form.serviceArea,
         phoneNumber: form.phoneNumber, nationalIdUrl: form.nationalIdFrontUrl,
         nationalIdFrontUrl: form.nationalIdFrontUrl, nationalIdBackUrl: form.nationalIdBackUrl,
         certificateUrl: form.certificateUrl, profilePhotoUrl: form.profilePhotoUrl,
-      })
-      await tvApi.post(`/verification/applications/${draft.id}/submit`)
-      qc.invalidateQueries({ queryKey: ['my-verification'] })
-      toast.success('Application submitted for admin review!')
+      }
+
+      if (app?.status === 'INFORMATION_REQUESTED') {
+        // Resubmit existing application
+        await tvApi.patch(`/verification/applications/${app.id}/resubmit`, payload)
+        qc.invalidateQueries({ queryKey: ['my-verification'] })
+        toast.success('Application resubmitted for admin review!')
+      } else {
+        // Create new draft and submit
+        const { data: draft } = await tvApi.post('/verification/applications', payload)
+        await tvApi.post(`/verification/applications/${draft.id}/submit`)
+        qc.invalidateQueries({ queryKey: ['my-verification'] })
+        toast.success('Application submitted for admin review!')
+      }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
       toast.error(msg || 'Submission failed')
@@ -348,9 +358,31 @@ export default function VerificationPage() {
             </div>
           )}
 
-          {/* New application form */}
-          {!isLoading && (!app || ['REJECTED', 'REVOKED'].includes(app?.status)) && (
+          {/* Resubmit form — shown for REJECTED, REVOKED, and INFORMATION_REQUESTED */}
+          {!isLoading && (!app || ['REJECTED', 'REVOKED', 'INFORMATION_REQUESTED'].includes(app?.status ?? '')) && (
             <div className="space-y-5">
+
+              {/* INFORMATION_REQUESTED — prominent banner showing what admin needs */}
+              {app?.status === 'INFORMATION_REQUESTED' && (
+                <div className="card border-yellow-300 bg-yellow-50">
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="font-bold text-yellow-800 text-sm">Admin Request: Additional Information Needed</p>
+                      {app.adminNotes ? (
+                        <div className="mt-2 p-3 bg-white border border-yellow-200 rounded-xl">
+                          <p className="text-sm text-yellow-900 font-medium">What the admin needs:</p>
+                          <p className="text-sm text-yellow-800 mt-1 leading-relaxed">{app.adminNotes}</p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-yellow-700 mt-1">Please update your application with any missing or corrected information below, then resubmit.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* REJECTED/REVOKED banner */}
               {app && ['REJECTED', 'REVOKED'].includes(app.status) && (
                 <div className="card bg-orange-50 border border-orange-200">
                   <div className="flex items-start gap-3">
@@ -554,7 +586,7 @@ export default function VerificationPage() {
                     <button onClick={handleSubmit} disabled={submitting}
                       className="btn-primary flex-1 py-3 justify-center disabled:opacity-60">
                       {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                      {submitting ? 'Submitting…' : 'Submit Application'}
+                      {submitting ? 'Submitting…' : app?.status === 'INFORMATION_REQUESTED' ? 'Resubmit with Updated Info' : 'Submit Application'}
                     </button>
                   </div>
                 </div>
