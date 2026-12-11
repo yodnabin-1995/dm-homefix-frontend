@@ -28,8 +28,8 @@ export default function ReviewModal({ jobId, technicianName, technicianAvatar, s
       await reviewService.submit({ jobId, rating, comment: comment.trim() || undefined })
       setDone(true)
       onSuccess()
-    } catch (err: any) {
-      const msg = err?.response?.data?.message
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
       if (msg === 'REVIEW_ALREADY_SUBMITTED') toast.error('You already reviewed this job.')
       else if (msg === 'JOB_NOT_COMPLETED') toast.error('This job is not completed yet.')
       else toast.error('Failed to submit review. Please try again.')

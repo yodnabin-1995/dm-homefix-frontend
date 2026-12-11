@@ -26,7 +26,7 @@ export default function BookingsPage() {
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ['my-bookings'],
-    queryFn: () => bookingService.list().then((r: any) => r.data ?? r),
+    queryFn: () => bookingService.list().then((r: { data?: Booking[] }) => r.data ?? (r as unknown as Booking[])),
   })
 
   const cancelMutation = useMutation({

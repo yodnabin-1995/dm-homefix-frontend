@@ -103,7 +103,7 @@ export default function SubmitQuoteModal({ booking, existingQuote, onClose, onSu
       onSuccess?.()
       onClose()
     },
-    onError: (error: any) => {
+    onError: (error: { response?: { data?: { message?: string } }; message?: string }) => {
       const msg = error.response?.data?.message || error.message || `Failed to ${isUpdate ? 'update' : 'submit'} quote`
       toast.error(msg)
     },

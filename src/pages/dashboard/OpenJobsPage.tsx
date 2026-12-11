@@ -85,21 +85,17 @@ export default function OpenJobsPage() {
   const serviceCategories = Array.from(new Set(bookings.map(b => b.serviceCategoryId)))
 
   // Filter and sort
-  let filtered = bookings.filter(b => {
+  const filtered = [...bookings.filter(b => {
     const matchesSearch = `${b.serviceCategoryId} ${b.location} ${b.problemDescription}`
       .toLowerCase()
       .includes(search.toLowerCase())
     const matchesService = !selectedService || b.serviceCategoryId === selectedService
     return matchesSearch && matchesService
+  })].sort((a, b) => {
+    if (sortBy === 'oldest')   return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    if (sortBy === 'location') return a.location.localeCompare(b.location)
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() // 'recent' default
   })
-
-  if (sortBy === 'recent') {
-    filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-  } else if (sortBy === 'oldest') {
-    filtered.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
-  } else if (sortBy === 'location') {
-    filtered.sort((a, b) => a.location.localeCompare(b.location))
-  }
 
   const activeFilters = [selectedService].filter(Boolean).length
 

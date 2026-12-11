@@ -72,7 +72,7 @@ export const bookingService = {
   stats: () => bookingApi.get('/bookings/stats').then(r => r.data),
 
   /** Create a new booking */
-  create: (data: any) => bookingApi.post('/bookings', data).then(r => r.data),
+  create: (data: Record<string, unknown>) => bookingApi.post('/bookings', data).then(r => r.data),
 
   /** Upload a problem photo; returns { url } */
   uploadImage: (file: File) => {
@@ -155,7 +155,7 @@ export const paymentService = {
   get: (id: string) => paymentApi.get(`/payments/${id}`).then(r => r.data),
   
   /** Initiate a payment */
-  initiate: (data: any) => paymentApi.post('/payments', data).then(r => r.data),
+  initiate: (data: Record<string, unknown>) => paymentApi.post('/payments', data).then(r => r.data),
 }
 
 // ────────────────── Review API ──────────────────

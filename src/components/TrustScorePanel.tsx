@@ -4,7 +4,7 @@ import {
   MessageSquare, AlertTriangle, UserCheck, Info,
 } from 'lucide-react'
 import { trustScoreService } from '../lib/api'
-import { getTrustLevel } from './TrustScoreBadge'
+import { getTrustLevel } from '../lib/trustLevel'
 
 export interface TrustBreakdown {
   type: 'TECHNICIAN' | 'CUSTOMER'

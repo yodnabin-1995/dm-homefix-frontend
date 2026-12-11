@@ -129,7 +129,7 @@ export default function BookingDetailsPage() {
     enabled: !!id && ['COMPLETED', 'PAID'].includes(booking?.status || ''),
     retry: false,
   })
-  const payment = Array.isArray(payments) ? payments[0] : (payments as any)
+  const payment = Array.isArray(payments) ? payments[0] : (payments as Payment)
 
   // Fetch job ID for review submission (only needed when booking is COMPLETED)
   const { data: jobData } = useQuery<{ id: string }>({

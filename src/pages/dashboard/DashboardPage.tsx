@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { formatDateTime } from '../../lib/utils'
 import { useT } from '../../hooks/useTranslation'
-import { getTrustLevel } from '../../components/TrustScoreBadge'
+import { getTrustLevel } from '../../lib/trustLevel'
 import type { TrustBreakdown } from '../../components/TrustScorePanel'
 
 interface Booking {

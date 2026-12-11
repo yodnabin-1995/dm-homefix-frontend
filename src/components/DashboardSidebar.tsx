@@ -8,7 +8,7 @@ import {
 import BrandLogo from './BrandLogo'
 import { useAuthStore } from '../store/authStore'
 import { notifApi, jobService, reviewApi } from '../lib/api'
-import { getTrustLevel } from './TrustScoreBadge'
+import { getTrustLevel } from '../lib/trustLevel'
 
 type NavLink = {
   to: string

@@ -78,6 +78,7 @@ export default function ProfilePage() {
   })
 
   // Reviews submitted by this technician (kept for future use — received reviews used for stats)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data: _reviews = [] } = useQuery<{ id: string; rating: number; createdAt: string }[]>({
     queryKey: ['profile-reviews', u?.id],
     queryFn: () => reviewApi.get('/reviews/my').then(r => r.data).catch(() => []),
