@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import TrustScoreBadge from '../components/TrustScoreBadge'
+import TrustScorePanel from '../components/TrustScorePanel'
 import {
   Star, MapPin, Briefcase, Clock, CheckCircle, Shield,
   Phone, Send, Calendar, Heart, MessageSquare, Mail,
@@ -618,6 +619,9 @@ export default function TechnicianProfilePage() {
                 </div>
               </div>
             )}
+
+            {/* Trust Score Panel */}
+            <TrustScorePanel accountId={tech.id} scoreType="TECHNICIAN" />
 
             {/* Member since */}
             {tech.createdAt && (

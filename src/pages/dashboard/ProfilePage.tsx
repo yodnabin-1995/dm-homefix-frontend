@@ -4,6 +4,7 @@ import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
 import { useAuthStore } from '../../store/authStore'
 import { accountApi, bookingApi, reviewApi, jobService } from '../../lib/api'
+import TrustScorePanel from '../../components/TrustScorePanel'
 import {
   Camera, Loader2, Save, CheckCircle, Star, Briefcase,
   MapPin, Phone, Mail, Globe, Eye, Edit3, Settings,
@@ -255,6 +256,9 @@ export default function ProfilePage() {
                 </div>
               </div>
 
+              {/* Trust Score Panel — technician only */}
+              {u?.id && <TrustScorePanel accountId={u.id} scoreType="TECHNICIAN" />}
+
               {u?.languages && u.languages.length > 0 && (
                 <div className="card">
                   <div className="flex items-center gap-2 mb-3"><Globe className="w-4 h-4 text-gray-400" /><h3 className="text-sm font-bold text-gray-900">Languages</h3></div>
@@ -455,6 +459,9 @@ export default function ProfilePage() {
                   </div>
                 </div>
               </div>
+
+              {/* Customer Trust Score — only visible to the customer themselves */}
+              {u?.id && <TrustScorePanel accountId={u.id} scoreType="CUSTOMER" />}
             </div>
 
             <div className="lg:col-span-2 space-y-5">

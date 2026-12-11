@@ -8,6 +8,7 @@ import {
 import BrandLogo from './BrandLogo'
 import { useAuthStore } from '../store/authStore'
 import { notifApi, jobService, reviewApi } from '../lib/api'
+import { getTrustLevel } from './TrustScoreBadge'
 
 type NavLink = {
   to: string
@@ -16,13 +17,14 @@ type NavLink = {
 }
 
 const customerLinks: NavLink[] = [
-  { to: '/dashboard',               icon: LayoutDashboard, label: 'Dashboard'      },
-  { to: '/dashboard/bookings',      icon: CalendarCheck,   label: 'My Bookings'    },
-  { to: '/technicians',             icon: Search,          label: 'Find Technician'},
-  { to: '/dashboard/favorites',     icon: Heart,           label: 'Favorites'      },
-  { to: '/dashboard/notifications', icon: Bell,            label: 'Notifications'  },
-  { to: '/dashboard/profile',       icon: User,            label: 'Profile'        },
-  { to: '/dashboard/settings',      icon: Settings,        label: 'Settings'       },
+  { to: '/dashboard',                  icon: LayoutDashboard, label: 'Dashboard'        },
+  { to: '/dashboard/bookings',         icon: CalendarCheck,   label: 'My Bookings'      },
+  { to: '/dashboard/find-technician',  icon: Search,          label: 'Find Technician'  },
+  { to: '/technicians',                icon: Briefcase,       label: 'Browse All'       },
+  { to: '/dashboard/favorites',        icon: Heart,           label: 'Favorites'        },
+  { to: '/dashboard/notifications',    icon: Bell,            label: 'Notifications'    },
+  { to: '/dashboard/profile',          icon: User,            label: 'Profile'          },
+  { to: '/dashboard/settings',         icon: Settings,        label: 'Settings'         },
 ]
 
 const technicianLinks: NavLink[] = [
@@ -155,7 +157,10 @@ export default function DashboardSidebar() {
               {trustScore > 0 && (
                 <>
                   <span className="text-white/20 text-xs">|</span>
-                  <span className="text-xs bg-white/15 text-white px-2 py-0.5 rounded-full font-semibold">{trustScore}/100</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-semibold`}
+                    style={{ background: getTrustLevel(trustScore).color + '33', color: '#fff' }}>
+                    {getTrustLevel(trustScore).short} {trustScore}
+                  </span>
                 </>
               )}
             </div>

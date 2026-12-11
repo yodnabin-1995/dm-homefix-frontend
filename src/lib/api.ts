@@ -41,6 +41,21 @@ export const notifApi   = createClient(NOTIF_API)
 // API Helper Methods
 // ═══════════════════════════════════════════════════════════════
 
+// ────────────────── Matching API ──────────────────
+export const matchingService = {
+  /**
+   * Find ranked technicians for a booking.
+   * Returns scored matches based on: service category, availability, rating, trust score, experience.
+   */
+  findTechnicians: (params: {
+    serviceCategory: string;
+    location: string;
+    bookingId?: string;
+    page?: number;
+    limit?: number;
+  }) => bookingApi.get('/matching/technicians', { params }).then(r => r.data),
+}
+
 // ────────────────── Booking API ──────────────────
 export const bookingService = {
   /** Get a single booking by ID */
@@ -151,4 +166,14 @@ export const reviewService = {
   
   /** Get all reviews for a technician */
   getForTechnician: (technicianId: string) => reviewApi.get(`/reviews/technician/${technicianId}`).then(r => r.data),
+}
+
+// ────────────────── Trust Score API ──────────────────
+export const trustScoreService = {
+  /** Get full score breakdown for a user (technician or customer) */
+  getBreakdown: (accountId: string) =>
+    accountApi.get(`/trust-score/${accountId}/breakdown`).then(r => r.data),
+  /** Get score change history for a user */
+  getHistory: (accountId: string) =>
+    accountApi.get(`/trust-score/${accountId}/history`).then(r => r.data),
 }

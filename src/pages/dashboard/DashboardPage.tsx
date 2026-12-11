@@ -1,16 +1,18 @@
 ﻿import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { bookingApi } from '../../lib/api'
+import { bookingApi, trustScoreService } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import DashboardSidebar from '../../components/DashboardSidebar'
 import DashboardTopbar from '../../components/DashboardTopbar'
 import StatusBadge from '../../components/StatusBadge'
 import {
   CalendarCheck, CheckCircle, Star, Wallet,
-  Wrench, Headphones, ChevronRight, TrendingUp,
+  Wrench, Headphones, ChevronRight, TrendingUp, Shield,
 } from 'lucide-react'
 import { formatDateTime } from '../../lib/utils'
 import { useT } from '../../hooks/useTranslation'
+import { getTrustLevel } from '../../components/TrustScoreBadge'
+import type { TrustBreakdown } from '../../components/TrustScorePanel'
 
 interface Booking {
   id: string; serviceCategoryId: string; preferredSchedule: string;
@@ -20,10 +22,20 @@ interface Booking {
 export default function DashboardPage() {
   const { user } = useAuthStore()
   const { t } = useT()
+  const isTech = user?.role === 'TECHNICIAN'
 
   const { data: bookings = [], isLoading } = useQuery<Booking[]>({
     queryKey: ['my-bookings'],
     queryFn: () => bookingApi.get('/bookings').then(r => r.data?.data ?? r.data),
+  })
+
+  // Trust score for customers only
+  const { data: trustData } = useQuery<TrustBreakdown>({
+    queryKey: ['trust-breakdown', user?.id],
+    queryFn: () => trustScoreService.getBreakdown(user!.id),
+    enabled: !isTech && !!user?.id,
+    retry: false,
+    staleTime: 60_000,
   })
 
   const completed = bookings.filter(b => b.status === 'COMPLETED').length
@@ -154,6 +166,51 @@ export default function DashboardPage() {
                   </Link>
                 ))}
               </div>
+
+              {/* Customer Trust Score widget — hidden from technicians, never shown publicly */}
+              {!isTech && trustData && (() => {
+                const c = getTrustLevel(trustData.total)
+                return (
+                  <div className={`mt-5 rounded-2xl border ${c.border} bg-gradient-to-br from-white to-gray-50 shadow-sm overflow-hidden`}>
+                    {/* Header */}
+                    <div className={`px-4 pt-4 pb-2 ${c.bg} border-b ${c.border}`}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-7 h-7 rounded-lg bg-white/80 flex items-center justify-center`}>
+                            <Shield className={`w-3.5 h-3.5 ${c.text}`} />
+                          </div>
+                          <span className="text-xs font-bold text-gray-700">Your Trust Score</span>
+                        </div>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${c.text} bg-white/70 border ${c.border}`}>
+                          {c.label.split(' ')[0]}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Score + bar */}
+                    <div className="px-4 pt-4 pb-3">
+                      <div className="flex items-end justify-between mb-3">
+                        <div>
+                          <span className={`text-4xl font-extrabold ${c.text} leading-none`}>{trustData.total}</span>
+                          <span className="text-sm text-gray-400 font-medium"> / 100</span>
+                        </div>
+                      </div>
+                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden mb-3">
+                        <div className={`h-2 rounded-full ${c.ring} transition-all duration-700`} style={{ width: `${trustData.total}%` }} />
+                      </div>
+                      <p className="text-[11px] text-gray-500 leading-relaxed mb-3">
+                        Score improves as you complete bookings and maintain good conduct. Only you can see this.
+                      </p>
+                      <Link
+                        to="/dashboard/profile"
+                        className={`flex items-center justify-center gap-1 text-xs font-semibold ${c.text} hover:opacity-80 transition-opacity py-2 rounded-lg ${c.bg} border ${c.border}`}
+                      >
+                        View Full Breakdown <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
 
           </div>

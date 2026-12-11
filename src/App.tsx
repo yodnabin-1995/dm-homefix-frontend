@@ -19,6 +19,7 @@ import BookingDetailsPage from './pages/dashboard/BookingDetailsPage'
 import FavoritesPage from './pages/dashboard/FavoritesPage'
 import DashboardReviewsPage from './pages/dashboard/ReviewsPage'
 import SupportPage from './pages/dashboard/SupportPage'
+import MatchedTechniciansPage from './pages/dashboard/MatchedTechniciansPage'
 import AdminVerificationPage from './pages/admin/AdminVerificationPage'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminBookingsPage from './pages/admin/AdminBookingsPage'
@@ -81,6 +82,7 @@ export default function App() {
       <Route path="/dashboard/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
       <Route path="/dashboard/bookings/:id" element={<ProtectedRoute><BookingDetailsPage /></ProtectedRoute>} />
       <Route path="/dashboard/favorites" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
+      <Route path="/dashboard/find-technician" element={<ProtectedRoute><MatchedTechniciansPage /></ProtectedRoute>} />
 
       {/* Technician-only */}
       <Route path="/dashboard/jobs" element={<ProtectedRoute><JobsPage /></ProtectedRoute>} />

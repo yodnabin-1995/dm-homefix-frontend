@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 import {
   Search, MapPin, Star, CheckCircle, Wrench, Clock,
   SlidersHorizontal, ChevronDown, Heart, ArrowRight,
-  Zap, Shield, Award, Users, Grid3X3, List, X,
+  Zap, Shield, Grid3X3, List, X,
 } from 'lucide-react'
 import { accountApi, catalogApi } from '../lib/api'
 
@@ -118,67 +118,116 @@ export default function TechniciansPage() {
       <Navbar />
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden">
-        <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover object-center" />
-        {/* Full dark base so text is always readable regardless of image brightness */}
-        <div className="absolute inset-0 bg-primary-950/80" />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-950/60 via-primary-900/30 to-transparent" />
+      <section className="relative overflow-hidden" style={{ minHeight: 500 }}>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-20">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/20 rounded-full px-4 py-1.5 mb-6">
-            <Shield className="w-4 h-4 text-orange-400" />
-            <span className="text-white/90 text-sm font-medium">All technicians are background-checked & verified</span>
-          </div>
+        {/* Full-width bright background image — NO dark overlay */}
+        <img
+          src="/images/background.png"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-3 leading-tight">
-            Find a Trusted <span className="text-orange-400">Technician</span>
-          </h1>
-          <p className="text-white/70 text-lg mb-10 max-w-xl">
-            Browse verified home-repair experts in Debre Markos. Read real reviews, compare prices, and book instantly.
-          </p>
+        {/* Very light left-side tint so text is readable — stays bright, not dark */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to right, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.05) 70%, transparent 100%)',
+          }}
+        />
 
-          {/* Search bar */}
-          <div className="flex flex-col sm:flex-row gap-3 max-w-2xl">
-            <div className="flex items-center gap-3 flex-1 bg-white rounded-2xl px-4 py-3 shadow-xl">
-              <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
-              <input
-                type="text"
-                placeholder="Search by name, skill or service…"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="flex-1 text-sm outline-none text-gray-800 placeholder-gray-400 bg-transparent"
-              />
-              {search && (
-                <button onClick={() => setSearch('')} className="text-gray-300 hover:text-gray-500">
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-2 bg-white/15 backdrop-blur border border-white/20 rounded-2xl px-4 py-3 text-white/80 text-sm">
-              <MapPin className="w-4 h-4 text-orange-400 flex-shrink-0" />
-              <span>Debre Markos, Ethiopia</span>
-            </div>
-          </div>
+        {/* Bottom dark-navy wave (matches reference exactly) */}
+        <div
+          className="absolute bottom-0 left-0 right-0"
+          style={{
+            height: 80,
+            background: '#0d1f3c',
+            clipPath: 'ellipse(58% 100% at 22% 100%)',
+          }}
+        />
 
-          {/* Quick stats */}
-          <div className="flex flex-wrap gap-6 mt-10">
-            {[
-              { icon: Users,  value: `${techs.length}+`, label: 'Active Technicians' },
-              { icon: Award,  value: '4.8★',              label: 'Average Rating'     },
-              { icon: Zap,    value: '< 2 hrs',           label: 'Avg Response Time'  },
-              { icon: Shield, value: '100%',              label: 'Verified Experts'   },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-white/10 rounded-xl flex items-center justify-center">
-                  <Icon className="w-4 h-4 text-orange-400" />
-                </div>
-                <div>
-                  <p className="text-white font-bold text-sm leading-none">{value}</p>
-                  <p className="text-white/50 text-xs mt-0.5">{label}</p>
-                </div>
+        {/* Content */}
+        <div
+          className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex items-center"
+          style={{ minHeight: 500, paddingTop: 48, paddingBottom: 80 }}
+        >
+          <div style={{ maxWidth: 580 }}>
+
+            {/* Verified badge */}
+            <div
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-5"
+              style={{ background: 'rgba(255,255,255,0.75)', border: '1px solid rgba(0,0,0,0.08)', backdropFilter: 'blur(6px)' }}
+            >
+              <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                <CheckCircle className="w-3 h-3 text-white" />
               </div>
-            ))}
+              <span className="text-gray-800 text-sm font-medium">All technicians are background-checked & verified</span>
+            </div>
+
+            {/* Headline — dark navy text on bright image, just like reference */}
+            <h1 className="font-extrabold leading-tight mb-3" style={{ fontSize: 'clamp(2.4rem, 5vw, 3.6rem)' }}>
+              <span style={{ color: '#0d1f3c' }}>Find a Trusted </span>
+              <span style={{ color: '#f97316' }}>Technician</span>
+            </h1>
+
+            {/* Sub-headline */}
+            <p className="text-base sm:text-lg mb-7 leading-relaxed font-medium" style={{ color: '#1e3a5f' }}>
+              Browse verified home-repair experts in Debre Markos. Read real reviews, compare prices, and book instantly.
+            </p>
+
+            {/* Search + Location — joined pill row */}
+            <div className="flex items-stretch shadow-xl rounded-full overflow-hidden" style={{ maxWidth: 580 }}>
+              <div className="flex items-center gap-3 flex-1 bg-white px-5 py-3.5">
+                <Search className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Search by name, skill or service..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="flex-1 text-sm outline-none text-gray-800 placeholder-gray-400 bg-transparent"
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} className="text-gray-300 hover:text-gray-500">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <div
+                className="flex items-center gap-2 px-5 py-3.5 text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
+                style={{ background: '#f97316' }}
+              >
+                <MapPin className="w-4 h-4 flex-shrink-0" />
+                <span>Debre Markos, Ethiopia</span>
+                <ChevronDown className="w-4 h-4 opacity-80" />
+              </div>
+            </div>
+
+            {/* Stats row — dark semi-transparent pills matching reference */}
+            <div className="flex flex-wrap gap-3 mt-6">
+              {[
+                { icon: Zap,    value: `${techs.length > 0 ? techs.length : 500}+`, label: 'Active Technicians' },
+                { icon: Star,   value: '4.8/5',   label: 'Average Rating'    },
+                { icon: Clock,  value: '≤ 2 hrs', label: 'Avg Response Time' },
+                { icon: Shield, value: '100%',     label: 'Verified Experts'  },
+              ].map(({ icon: Icon, value, label }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-2 rounded-full px-4 py-2"
+                  style={{
+                    background: 'rgba(13,31,60,0.72)',
+                    backdropFilter: 'blur(8px)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                  }}
+                >
+                  <Icon className="w-4 h-4 flex-shrink-0" style={{ color: '#f97316' }} />
+                  <div className="leading-none">
+                    <p className="text-white text-xs font-medium">{label}</p>
+                    <p className="text-sm font-extrabold mt-0.5" style={{ color: '#f97316' }}>{value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
           </div>
         </div>
       </section>
@@ -489,22 +538,93 @@ export default function TechniciansPage() {
           </div>
         )}
 
-        {/* CTA banner */}
+        {/* CTA Section */}
         {!isLoading && (
-          <div className="mt-14 relative rounded-3xl overflow-hidden">
-            <img src="/images/background.png" alt="" className="absolute inset-0 w-full h-full object-cover object-top" />
-            <div className="absolute inset-0 bg-primary-950/85" />
-            <div className="absolute inset-0 bg-gradient-to-r from-primary-900/60 to-primary-700/40" />
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6 px-8 py-10">
-              <div className="text-white text-center sm:text-left">
-                <h2 className="text-2xl font-extrabold mb-1">Can't find the right technician?</h2>
-                <p className="text-white/70">Post your job and let verified experts come to you with quotes.</p>
-              </div>
-              <Link to="/book"
-                className="flex-shrink-0 flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-7 py-3.5 rounded-2xl transition-colors shadow-lg whitespace-nowrap">
-                Post a Job <ArrowRight className="w-4 h-4" />
-              </Link>
+          <div className="mt-16 mb-8">
+
+            {/* Top divider label */}
+            <div className="flex items-center gap-4 mb-8">
+              <div className="flex-1 h-px bg-gray-200" />
+              <span className="text-xs font-semibold text-gray-400 uppercase tracking-widest">Need something else?</span>
+              <div className="flex-1 h-px bg-gray-200" />
             </div>
+
+            {/* Two-card row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+              {/* Card 1 — Post a Job */}
+              <div
+                className="relative rounded-2xl overflow-hidden flex flex-col justify-between p-7 min-h-[180px]"
+                style={{ background: 'linear-gradient(135deg, #0d1f3c 0%, #1a3a6b 100%)' }}
+              >
+                {/* Decorative circle */}
+                <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full opacity-10" style={{ background: '#f97316' }} />
+                <div className="absolute bottom-4 right-4 w-16 h-16 rounded-full opacity-10" style={{ background: '#f97316' }} />
+
+                <div>
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl mb-4" style={{ background: 'rgba(249,115,22,0.2)' }}>
+                    <Wrench className="w-5 h-5" style={{ color: '#f97316' }} />
+                  </div>
+                  <h3 className="text-white text-xl font-extrabold mb-1">Can't find the right technician?</h3>
+                  <p className="text-blue-200 text-sm leading-relaxed">Post your job and let verified experts come to you with competitive quotes.</p>
+                </div>
+
+                <Link
+                  to="/book"
+                  className="mt-5 inline-flex items-center gap-2 self-start text-white font-bold text-sm px-6 py-3 rounded-xl transition-colors"
+                  style={{ background: '#f97316' }}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#ea6c0a')}
+                  onMouseLeave={e => (e.currentTarget.style.background = '#f97316')}
+                >
+                  Post a Job <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              {/* Card 2 — Smart Match */}
+              <div
+                className="relative rounded-2xl overflow-hidden flex flex-col justify-between p-7 min-h-[180px]"
+                style={{ background: 'linear-gradient(135deg, #f97316 0%, #fb923c 100%)' }}
+              >
+                {/* Decorative circle */}
+                <div className="absolute -top-6 -right-6 w-32 h-32 rounded-full opacity-10" style={{ background: '#fff' }} />
+                <div className="absolute bottom-4 right-4 w-16 h-16 rounded-full opacity-10" style={{ background: '#fff' }} />
+
+                <div>
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl mb-4" style={{ background: 'rgba(255,255,255,0.25)' }}>
+                    <Zap className="w-5 h-5 text-white" />
+                  </div>
+                  <h3 className="text-white text-xl font-extrabold mb-1">Want the best match for you?</h3>
+                  <p className="text-orange-100 text-sm leading-relaxed">Our smart engine ranks technicians by skill, rating, and availability — just for your job.</p>
+                </div>
+
+                <Link
+                  to="/dashboard/find-technician"
+                  className="mt-5 inline-flex items-center gap-2 self-start font-bold text-sm px-6 py-3 rounded-xl transition-colors"
+                  style={{ background: '#fff', color: '#f97316' }}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#fff7ed')}
+                  onMouseLeave={e => (e.currentTarget.style.background = '#fff')}
+                >
+                  Smart Match Me <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+            </div>
+
+            {/* Trust strip */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-6 py-4 px-6 rounded-2xl bg-white border border-gray-100 shadow-sm">
+              {[
+                { icon: Shield,       text: '100% Verified Technicians' },
+                { icon: Star,         text: 'Average 4.8/5 Rating'       },
+                { icon: Clock,        text: 'Response within 2 hours'    },
+                { icon: CheckCircle,  text: 'Satisfaction Guaranteed'    },
+              ].map(({ icon: Icon, text }) => (
+                <div key={text} className="flex items-center gap-2 text-sm text-gray-600 font-medium">
+                  <Icon className="w-4 h-4 text-orange-500 flex-shrink-0" />
+                  {text}
+                </div>
+              ))}
+            </div>
+
           </div>
         )}
 
